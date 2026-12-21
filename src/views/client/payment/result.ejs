@@ -1,0 +1,17 @@
+<%- include('../layout/header'); -%>
+<div class="container-xxl py-5">
+  <div class="container" style="max-width: 640px;">
+    <div class="alert <%= ok ? 'alert-success' : 'alert-danger' %> text-center shadow-sm">
+      <h4 class="alert-heading"><i class="fas <%= ok ? 'fa-check-circle' : 'fa-times-circle' %> me-2"></i><%= title %></h4>
+      <p class="mb-0"><%= message %></p>
+    </div>
+    <div class="text-center">
+      <% if (bookingId) { %>
+      <a class="btn btn-primary me-2" href="/booking/success?id=<%= bookingId %>">Xem đơn #<%= bookingId %></a>
+      <% } %>
+      <a class="btn btn-outline-primary" href="/my-bookings">Lịch sử đặt phòng</a>
+    </div>
+  </div>
+</div>
+<div style="margin-bottom: 160px"></div>
+<%- include('../layout/footer'); -%>

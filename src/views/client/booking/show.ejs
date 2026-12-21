@@ -1,0 +1,355 @@
+<%- include('../layout/header'); -%>
+
+<div class="container-fluid page-header mb-5 p-0" style="background-image: url(/client/img/carousel-1.jpg)">
+    <div class="container-fluid page-header-inner py-5">
+        <div class="container text-center pb-5">
+            <h1 class="display-3 text-white mb-3 animated slideInDown">Đặt phòng</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center text-uppercase">
+                    <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                    <li class="breadcrumb-item text-white active" aria-current="page">Đặt phòng</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+<div class="container-xxl py-5" style="margin-bottom: 50px;"> <div class="container">
+        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+            <h6 class="section-title text-center text-primary text-uppercase">Đặt phòng</h6>
+            <h1 class="mb-5">Đặt phòng <span class="text-primary text-uppercase">ngay hôm nay</span></h1>
+        </div>
+
+        <div class="row g-5">
+            <div class="col-lg-6 d-none d-lg-block"> <div class="row g-3">
+                    <div class="col-6 text-end">
+                        <img class="img-fluid rounded w-75 wow zoomIn" data-wow-delay="0.1s" src="/client/img/about-1.jpg" style="margin-top: 25%"/>
+                    </div>
+                    <div class="col-6 text-start">
+                        <img class="img-fluid rounded w-100 wow zoomIn" data-wow-delay="0.3s" src="/client/img/about-2.jpg"/>
+                    </div>
+                    <div class="col-6 text-end">
+                        <img class="img-fluid rounded w-50 wow zoomIn" data-wow-delay="0.5s" src="/client/img/about-3.jpg"/>
+                    </div>
+                    <div class="col-6 text-start">
+                        <img class="img-fluid rounded w-75 wow zoomIn" data-wow-delay="0.7s" src="/client/img/about-4.jpg"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="wow fadeInUp" data-wow-delay="0.2s">
+                    <% if (typeof user !== 'undefined' && user) { %>
+                    <div class="booking-member-strip">
+                        <% if (user.avatar) { %>
+                            <img src="/images/avatar/<%= user.avatar %>" alt="avatar" />
+                        <% } else { %>
+                            <span class="avatar-initial"><%= ((user.fullName || user.username || 'H').trim().split(/\s+/).slice(-1)[0].charAt(0) || 'H').toUpperCase() %></span>
+                        <% } %>
+                        <div>
+                            <div class="bms-title"><i class="fa fa-crown text-primary me-1"></i>Xin chào, <%= user.fullName || user.username %></div>
+                            <div class="bms-sub">Thông tin liên hệ đã được điền sẵn từ tài khoản hội viên của bạn.</div>
+                        </div>
+                    </div>
+                    <% } %>
+                    <div id="messageArea" class="mb-3">
+                        <% if (typeof error !== 'undefined' && error) { const _hasField = typeof errorField !== 'undefined' && errorField; %>
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <%= _hasField ? 'Chưa đặt được phòng. Bạn xem lại ô được đánh dấu bên dưới.' : error %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        <% } %>
+                    </div>
+<%
+  const _od = (typeof oldData !== 'undefined' && oldData) ? oldData : {};
+  const _u = (typeof user !== 'undefined' && user) ? user : {};
+  const _ef = (typeof errorField !== 'undefined' && errorField) ? errorField : '';
+  const _inv = (f) => _ef === f ? 'is-invalid' : '';
+  const _errMsg = (typeof error !== 'undefined' && error) ? error : '';
+  const _fb = (f) => _ef === f ? '<div class="invalid-feedback d-block">' + _errMsg.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) + '</div>' : '';
+  const _today = new Date(); const _todayStr = new Date(_today.getTime() - _today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+%>
+                    <form id="bookingForm" action="/booking/submit" method="post" novalidate>
+                        <input type="hidden" name="bookingToken" value="<%= bookingToken %>" />
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control <%= _inv('guestName') %>" id="name" name="guestName" placeholder="Tên của bạn" maxlength="100" value="<%= _od.guestName || _u.fullName || '' %>" required />
+                                    <label for="name">Tên khách *</label>
+                                    <%- _fb('guestName') %>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" class="form-control <%= _inv('guestPhone') %>" id="phone" name="guestPhone" placeholder="Điện thoại" maxlength="20" value="<%= _od.guestPhone || _u.phone || '' %>" required />
+                                    <label for="phone">Điện thoại *</label>
+                                    <%- _fb('guestPhone') %>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control <%= _inv('guestEmail') %>" id="email" name="guestEmail" placeholder="Email" maxlength="255" value="<%= _od.guestEmail || _u.username || '' %>"/>
+                                    <label for="email">Email</label>
+                                    <%- _fb('guestEmail') %>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select <%= _inv('guestCount') %>" id="guestCount" name="guestCount" required>
+                                        <option value="" <%= !_od.guestCount ? 'selected' : '' %> disabled>-- Chọn số người --</option>
+                                        <% for (let i = 1; i <= 6; i++) { %>
+                                        <option value="<%= i %>" <%= String(_od.guestCount) === String(i) ? 'selected' : '' %>><%= i %> Người</option>
+                                        <% } %>
+                                    </select>
+                                    <label for="guestCount">Số người *</label>
+                                    <%- _fb('guestCount') %>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="date" class="form-control <%= _inv('checkInDate') %>" id="checkin" name="checkInDate" min="<%= _todayStr %>" value="<%= _od.checkInDate || '' %>" required />
+                                    <label for="checkin">Ngày nhận phòng *</label>
+                                    <%- _fb('checkInDate') %>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="date" class="form-control <%= _inv('checkOutDate') %>" id="checkout" name="checkOutDate" min="<%= _todayStr %>" value="<%= _od.checkOutDate || '' %>" required />
+                                    <label for="checkout">Ngày trả phòng *</label>
+                                    <%- _fb('checkOutDate') %>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <select class="form-select <%= _inv('roomType') %>" id="roomType" name="roomType" required>
+                                        <option value="" <%= !_od.roomType ? 'selected' : '' %> disabled>-- Chọn loại phòng --</option>
+                                        <% (typeof roomTypes !== 'undefined' ? roomTypes : []).forEach(function(type) { %>
+                                        <option value="<%= type %>" <%= _od.roomType === type ? 'selected' : '' %>><%= type %></option>
+                                        <% }); %>
+                                    </select>
+                                    <label for="roomType">Loại phòng *</label>
+                                    <%- _fb('roomType') %>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <select class="form-select <%= _inv('roomId') %>" id="roomSelect" name="roomId" required data-old="<%= _od.roomId || '' %>">
+                                        <option value="" selected disabled>-- Vui lòng chọn loại phòng và ngày trước --</option>
+                                    </select>
+                                    <label for="roomSelect">Phòng cụ thể *</label>
+                                    <%- _fb('roomId') %>
+                                </div>
+                                <div id="roomAvailabilityMessage" class="form-text text-danger mt-1" aria-live="polite"></div>
+                                <div id="roomCards" class="row g-3 mt-1" style="max-height:560px;overflow-y:auto" aria-label="Danh sách phòng trống kèm ảnh"></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="input-group">
+                                    <div class="form-floating flex-grow-1">
+                                        <input type="text" class="form-control text-uppercase <%= _inv('couponCode') %>" id="couponCode" name="couponCode" placeholder="Mã giảm giá" maxlength="30" value="<%= _od.couponCode || '' %>" />
+                                        <label for="couponCode">Mã giảm giá (nếu có)</label>
+                                    </div>
+                                    <button class="btn btn-outline-primary" type="button" id="applyCouponBtn">Áp dụng</button>
+                                </div>
+                                <div id="couponMessage" class="form-text mt-1" aria-live="polite"><%- _fb('couponCode') %></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="alert alert-secondary py-3">
+                                    <div class="row">
+                                        <div class="col-sm-6 mb-2 mb-sm-0"><strong>Giá/đêm:</strong> <span id="pricePerNight" class="fw-bold">-</span> đ</div>
+                                        <div class="col-sm-6"><strong>Số đêm:</strong> <span id="nights" class="fw-bold">-</span></div>
+                                    </div>
+                                    <div id="discountRow" class="text-success mt-2" style="display:none"><strong>Giảm giá:</strong> -<span id="discount">0</span> đ</div>
+                                    <hr class="my-2"/>
+                                    <div><strong>Tổng cộng:</strong> <span id="totalPrice" style="font-size: 1.25rem; color: #dc3545;" class="fw-bold">-</span> đ</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <textarea class="form-control <%= _inv('specialRequest') %>" name="specialRequest" id="message" placeholder="Yêu cầu đặc biệt" maxlength="1000" style="height: 100px"><%= _od.specialRequest || '' %></textarea>
+                                    <label for="message">Yêu cầu đặc biệt</label>
+                                    <%- _fb('specialRequest') %>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary w-100 py-3" type="submit" id="submitBtn" disabled>Xác nhận đặt phòng</button>
+                            </div>
+                        </div>
+                    </form>
+                </div> </div> </div> </div> </div>
+                <div style="margin-bottom: 200px;"></div>
+<%- include('../layout/footer'); -%>
+
+<script>
+(function () {
+    const $ = (id) => document.getElementById(id);
+    const roomTypeSelect = $("roomType"), checkinInput = $("checkin"), checkoutInput = $("checkout");
+    const roomSelect = $("roomSelect"), submitBtn = $("submitBtn"), form = $("bookingForm");
+    const pricePerNightEl = $("pricePerNight"), nightsEl = $("nights"), totalPriceEl = $("totalPrice");
+    const availMsg = $("roomAvailabilityMessage"), couponInput = $("couponCode"), couponMsg = $("couponMessage");
+    const discountRow = $("discountRow"), discountEl = $("discount");
+    let discount = 0;
+    const fmt = (n) => Number(n).toLocaleString("vi-VN");
+    const MS_DAY = 86400000;
+    const nightsBetween = () => {
+        if (!checkinInput.value || !checkoutInput.value) return 0;
+        return Math.round((new Date(checkoutInput.value) - new Date(checkinInput.value)) / MS_DAY);
+    };
+    const option = (value, text, disabled) => {
+        const o = document.createElement("option");
+        o.value = value; o.textContent = text; if (disabled) o.disabled = true;
+        return o;
+    };
+
+    function resetCoupon() {
+        discount = 0; discountRow.style.display = "none";
+        if (couponInput.value) { couponMsg.className = "form-text mt-1 text-muted"; couponMsg.textContent = "Bấm Áp dụng để tính lại giảm giá."; }
+    }
+
+    function updateTotal() {
+        const opt = roomSelect.options[roomSelect.selectedIndex];
+        const nights = nightsBetween();
+        if (!opt || !opt.dataset.price || nights <= 0) {
+            pricePerNightEl.textContent = nightsEl.textContent = totalPriceEl.textContent = "-";
+            submitBtn.disabled = true;
+            return;
+        }
+        const price = parseInt(opt.dataset.price, 10);
+        const subtotal = price * nights;
+        pricePerNightEl.textContent = fmt(price);
+        nightsEl.textContent = nights;
+        totalPriceEl.textContent = fmt(Math.max(0, subtotal - discount));
+        submitBtn.disabled = false;
+    }
+
+    // Thẻ phòng có ảnh: bấm vào thẻ để chọn phòng (đồng bộ với ô chọn phòng)
+    const roomCards = $("roomCards");
+    const imgUrl = (u) => u ? "/images/product/" + encodeURIComponent(u) : "/client/img/room-1.jpg";
+    function renderRoomCards(rooms) {
+        roomCards.replaceChildren();
+        rooms.forEach((r) => {
+            const col = document.createElement("div"); col.className = "col-sm-6";
+            const card = document.createElement("button"); card.type = "button";
+            card.className = "card w-100 text-start p-0 room-card"; card.dataset.id = r.id;
+            const imgs = (r.images && r.images.length ? r.images : [r.image]);
+            const img = document.createElement("img"); img.className = "card-img-top"; img.style.cssText = "height:140px;object-fit:cover";
+            img.src = imgUrl(imgs[0]); img.alt = "Ảnh " + r.name;
+            const body = document.createElement("div"); body.className = "card-body p-2";
+            const title = document.createElement("div"); title.className = "fw-bold"; title.textContent = r.name;
+            const meta = document.createElement("div"); meta.className = "small text-muted"; meta.textContent = `${r.capacity} người · ${fmt(r.price)} đ/đêm`;
+            const am = document.createElement("div"); am.className = "small"; am.textContent = r.amenities || "";
+            body.append(title, meta, am);
+            if (imgs.length > 1) {
+                const strip = document.createElement("div"); strip.className = "d-flex gap-1 mt-1";
+                imgs.slice(0, 4).forEach((u) => {
+                    const t = document.createElement("img"); t.src = imgUrl(u); t.alt = ""; t.style.cssText = "width:44px;height:32px;object-fit:cover;border-radius:3px";
+                    t.addEventListener("mouseenter", () => { img.src = t.src; });
+                    strip.appendChild(t);
+                });
+                body.appendChild(strip);
+            }
+            card.append(img, body);
+            card.addEventListener("click", () => { roomSelect.value = String(r.id); roomSelect.dispatchEvent(new Event("change")); });
+            col.appendChild(card); roomCards.appendChild(col);
+        });
+    }
+    function highlightCard() {
+        roomCards.querySelectorAll(".room-card").forEach((c) => {
+            const on = c.dataset.id === roomSelect.value;
+            c.classList.toggle("border-primary", on); c.classList.toggle("border-3", on);
+            c.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+    }
+
+    async function updateAvailableRooms() {
+        roomCards.replaceChildren();
+        resetCoupon();
+        submitBtn.disabled = true;
+        availMsg.textContent = "";
+        roomSelect.replaceChildren(option("", "-- Đang tải phòng... --", true));
+        roomSelect.selectedIndex = 0;
+        if (!roomTypeSelect.value || !checkinInput.value || !checkoutInput.value) {
+            roomSelect.replaceChildren(option("", "-- Vui lòng chọn loại phòng và ngày --", true));
+            roomSelect.selectedIndex = 0;
+            updateTotal();
+            return;
+        }
+        try {
+            const res = await fetch("/booking/available-rooms", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ roomType: roomTypeSelect.value, checkInDate: checkinInput.value, checkOutDate: checkoutInput.value, guestCount: (document.getElementById("guestCount") || {}).value || "" })
+            });
+            const data = await res.json();
+            roomSelect.replaceChildren(option("", "-- Chọn phòng --", true));
+            roomSelect.selectedIndex = 0;
+            if (!data.success) {
+                availMsg.textContent = data.message || "Lỗi khi tìm phòng.";
+            } else if (data.rooms.length === 0) {
+                availMsg.textContent = data.message;
+            } else {
+                data.rooms.forEach((r) => {
+                    const o = option(r.id, `${r.name} (${r.capacity} người) - ${fmt(r.price)} đ/đêm`);
+                    o.dataset.price = r.price;
+                    roomSelect.appendChild(o);
+                });
+                renderRoomCards(data.rooms);
+                const old = roomSelect.dataset.old;
+                if (old && roomSelect.querySelector(`option[value="${CSS.escape(old)}"]`)) roomSelect.value = old;
+                roomSelect.dataset.old = "";
+                highlightCard();
+            }
+        } catch (e) {
+            availMsg.textContent = "Lỗi kết nối đến máy chủ.";
+        }
+        updateTotal();
+    }
+
+    async function applyCoupon() {
+        const code = couponInput.value.trim();
+        discount = 0; discountRow.style.display = "none";
+        if (!code) { couponMsg.textContent = ""; updateTotal(); return; }
+        try {
+            const res = await fetch("/booking/apply-coupon", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ couponCode: code, roomId: roomSelect.value, checkInDate: checkinInput.value, checkOutDate: checkoutInput.value })
+            });
+            const data = await res.json();
+            if (data.success) {
+                discount = data.discount;
+                discountEl.textContent = fmt(discount);
+                discountRow.style.display = "block";
+                couponMsg.className = "form-text mt-1 text-success";
+                couponMsg.textContent = `Đã áp dụng mã ${data.code}: giảm ${fmt(data.discount)} đ.`;
+            } else {
+                couponMsg.className = "form-text mt-1 text-danger";
+                couponMsg.textContent = data.message;
+            }
+        } catch (e) {
+            couponMsg.className = "form-text mt-1 text-danger";
+            couponMsg.textContent = "Lỗi kết nối đến máy chủ.";
+        }
+        updateTotal();
+    }
+
+    checkinInput.addEventListener("change", () => {
+        if (checkinInput.value) checkoutInput.min = checkinInput.value;
+        updateAvailableRooms();
+    });
+    checkoutInput.addEventListener("change", updateAvailableRooms);
+    roomTypeSelect.addEventListener("change", updateAvailableRooms);
+    document.getElementById("guestCount")?.addEventListener("change", updateAvailableRooms); // chỉ hiện phòng đủ chỗ cho số người
+    roomSelect.addEventListener("change", () => { resetCoupon(); updateTotal(); highlightCard(); });
+    $("applyCouponBtn").addEventListener("click", applyCoupon);
+
+    // Chống bấm gửi nhiều lần: khóa nút ngay sau lần bấm đầu (máy chủ còn kiểm tra token một lần)
+    form.addEventListener("submit", (e) => {
+        if (form.dataset.submitting === "1") { e.preventDefault(); return; }
+        form.dataset.submitting = "1";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Đang gửi...";
+    });
+
+    // Khôi phục khi quay lại sau lỗi hoặc khi đến từ trang chi tiết phòng
+    if (roomTypeSelect.value && checkinInput.value && checkoutInput.value) {
+        updateAvailableRooms().then(() => { if (couponInput.value) applyCoupon(); });
+    }
+})();
+</script>

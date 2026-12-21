@@ -1,0 +1,47 @@
+<%- include('../layout/page-start', { pageTitle: 'Đánh giá của khách' }); -%>
+<% const _canModerate = typeof viewerRole === 'undefined' || viewerRole === 'ADMIN'; %>
+<div class="card mt-3 staff-entry">
+  <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <span><i class="fas fa-comment-dots me-1"></i>Ghi nhận đánh giá hộ khách</span>
+    <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#staffReview" aria-expanded="false" aria-controls="staffReview"><i class="fas fa-plus me-1"></i>Nhập hộ khách</button>
+  </div>
+  <div class="collapse" id="staffReview">
+    <div class="card-body">
+      <p class="small text-muted mb-3">Dùng khi khách góp ý trực tiếp hoặc điền phiếu giấy lúc trả phòng. Chỉ chọn được đơn đã trả phòng và chưa có đánh giá.</p>
+      <% if (!reviewable.length) { %><div class="alert alert-light border mb-0">Không có đơn đã trả phòng nào đang chờ đánh giá.</div><% } else { %>
+      <form method="post" action="/admin/review/create" class="row g-3">
+        <div class="col-md-8"><label class="form-label" for="srBooking">Đơn đã trả phòng</label>
+          <select class="form-select" id="srBooking" name="bookingId" required><option value="">Chọn đơn của khách</option>
+            <% reviewable.forEach(function (b) { %><option value="<%= b.id %>"><%= b.guestName %> · <%= (b.Room ? b.Room.name : (b.roomBookings[0] && b.roomBookings[0].room ? b.roomBookings[0].room.name : '')) %> · trả phòng <%= new Date(b.checkOutDate).toLocaleDateString('vi-VN') %> · đơn #<%= b.id %></option><% }) %>
+          </select></div>
+        <div class="col-md-4"><label class="form-label" for="srRating">Số sao</label>
+          <select class="form-select" id="srRating" name="rating" required><% [5, 4, 3, 2, 1].forEach(function (n) { %><option value="<%= n %>"><%= n %> sao</option><% }) %></select></div>
+        <div class="col-12"><label class="form-label" for="srComment">Nhận xét của khách</label><textarea class="form-control" id="srComment" name="comment" rows="2" maxlength="1000" placeholder="Ghi lại lời khách nói, không bắt buộc"></textarea></div>
+        <div class="col-12 text-md-end"><button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>Ghi nhận đánh giá</button></div>
+      </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+<div class="card mt-3">
+  <div class="card-header"><i class="fas fa-star me-1"></i><%= reviews.length %> đánh giá</div>
+  <div class="card-body table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Ngày</th><th>Khách</th><th>Phòng</th><th>Sao</th><th>Nhận xét</th><th>Hiển thị</th><th></th></tr></thead>
+      <tbody>
+        <% reviews.forEach(function (r) { %>
+        <tr class="<%= r.isHidden ? 'table-secondary' : '' %>">
+          <td class="small"><%= r.createdAt.toLocaleDateString('vi-VN') %></td>
+          <td><%= r.user.fullName || r.user.username %></td>
+          <td><a href="/rooms/<%= r.room.id %>" target="_blank"><%= r.room.name %></a></td>
+          <td><%= r.rating %>★</td>
+          <td class="small"><%= r.comment || '' %><% if (r.enteredBy) { %><div class="text-muted"><i class="fas fa-headset me-1"></i>Nhập hộ: <%= r.enteredBy %></div><% } %></td>
+          <td><%= r.isHidden ? 'Đang ẩn' : 'Công khai' %></td>
+          <td><% if (_canModerate) { %><form method="post" action="/admin/review/<%= r.id %>/toggle"><button class="btn btn-sm btn-outline-secondary" type="submit"><%= r.isHidden ? 'Hiện' : 'Ẩn' %></button></form><% } %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../layout/page-end'); -%>

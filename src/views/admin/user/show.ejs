@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <title>Manage User - Hotelier</title>
+    <link href="/admin/css/styles.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="/admin/css/luxury.css" rel="stylesheet" />
+    <script
+      src="https://use.fontawesome.com/releases/v6.3.0/js/all.js"
+      crossorigin="anonymous"
+    ></script>
+    <%- include('../../partials/brand-head'); -%>
+  </head>
+
+  <body class="sb-nav-fixed">
+    <%- include('../layout/header'); -%>
+
+    <div id="layoutSidenav">
+      <%- include('../layout/sidenav'); -%>
+      <div id="layoutSidenav_content">
+        <main>
+          <div class="container-fluid px-4">
+          <% if (typeof success_msg !== 'undefined' && success_msg && success_msg.length) { %><div class="alert alert-success" data-flash="success"><%= success_msg[0] %></div><% } %>
+          <% if (typeof error_msg !== 'undefined' && error_msg && error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+
+            <h1 class="mt-4">Quản lý người dùng</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="/admin">Tổng quan</a></li>
+              <li class="breadcrumb-item active">Người dùng</li>
+            </ol>
+            <div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                "
+              >
+                <h5>Danh sách người dùng</h5>
+                <div>
+                  <a href="/admin/create-user" class="btn btn-warning"
+                    >Thêm người dùng</a
+                  >
+                </div>
+              </div>
+              <hr />
+              <table class="table table-hover table-bordered">
+                <thead>
+                  <th>Mã</th>
+                  <th>Họ và tên</th>
+                  <th>Email</th>
+                  <th>Địa chỉ</th>
+                  <th>Thao tác</th>
+                </thead>
+                <tbody>
+                  <% users.forEach( function (user) { %>
+                  <tr>
+                    <td><%= user.id %></td>
+                    <td><%= user.fullName %></td>
+                    <td><%= user.username %></td>
+                    <td><%= user.address %></td>
+                    <td>
+                      <div style="display: flex; gap: 10px">
+                        <!-- <a href="/handle-view-user/<%= user.id %>">View a</a> -->
+                        <form
+                          action="/admin/view-user/<%= user.id %>"
+                          method="get"
+                        >
+                          <button type="submit" class="btn btn-warning">
+                            Xem, sửa
+                          </button>
+                        </form>
+                        <form
+                          action="/admin/delete-user/<%= user.id %>"
+                          method="post"
+                         data-confirm="Xóa tài khoản <%= user.username %>? Việc này không thể hoàn tác.">
+                          <button type="submit" class="btn btn-danger">
+                            Xóa
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+        <%- include('../layout/footer'); -%>
+      </div>
+    </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="/admin/js/scripts.js"></script>
+  </body>
+</html>

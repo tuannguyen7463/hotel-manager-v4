@@ -1,0 +1,42 @@
+<%- include('../layout/header'); -%>
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container" style="max-width: 900px">
+    <h1 class="mb-4"><%= title %></h1>
+    <% if (page === 'privacy') { %>
+      <p>Hotel Manager thu thập họ tên, email, số điện thoại và thông tin đặt phòng chỉ để xử lý đơn đặt phòng, dịch vụ và hỗ trợ khách hàng.</p>
+      <ul>
+        <li>Mật khẩu được băm bằng bcrypt, không lưu ở dạng rõ.</li>
+        <li>Phiên đăng nhập hết hạn sau 30 phút không hoạt động; cookie phiên được đặt HttpOnly và SameSite.</li>
+        <li>Chúng tôi không bán hoặc chia sẻ dữ liệu cá nhân cho bên thứ ba, trừ khi pháp luật yêu cầu.</li>
+        <li>Trợ lý tư vấn đặt phòng lưu hội thoại trong phiên truy cập. Khi trợ lý AI được bật (khung chat có ghi chú), nội dung bạn nhắn được gửi tới Google Gemini để soạn câu trả lời, và Google có thể dùng nội dung đó để cải thiện dịch vụ, kể cả cho người xem lại. Thông tin tài khoản và đơn đặt phòng của bạn không được gửi kèm; email và dãy số dài trong tin nhắn được che trước khi gửi.</li>
+        <li>Bạn có thể cập nhật thông tin cá nhân tại trang Tài khoản hoặc gửi yêu cầu xóa dữ liệu qua trang <a href="/contact">Liên hệ</a>.</li>
+      </ul>
+    <% } else if (page === 'terms') { %>
+      <ol>
+        <li>Đơn đặt phòng ở trạng thái chờ xác nhận cho đến khi khách sạn xác nhận hoặc khách thanh toán trực tuyến thành công.</li>
+        <li>Khách có thể tự hủy đơn khi đơn còn chờ xác nhận. Đơn đã xác nhận cần liên hệ lễ tân.</li>
+        <li>Thời gian nhận phòng từ 14:00, trả phòng trước 12:00. Số khách không vượt quá sức chứa của phòng.</li>
+        <li>Dịch vụ đặt kèm phải sử dụng trong thời gian lưu trú và được thanh toán khi trả phòng. Hủy đơn đặt phòng sẽ hủy các dịch vụ chưa sử dụng.</li>
+        <li>Mã giảm giá áp dụng theo điều kiện từng mã và không quy đổi thành tiền mặt.</li>
+      </ol>
+    <% } else if (page === 'faq') { %>
+      <div class="accordion" id="faq">
+        <% [['Làm sao để đặt phòng?', 'Đăng nhập, vào mục Đặt phòng, chọn loại phòng, ngày nhận, ngày trả rồi chọn phòng trong danh sách có ảnh và gửi đơn.'],
+            ['Tôi có thể thanh toán trực tuyến không?', 'Có. Trong Lịch sử đặt phòng, bấm Thanh toán trực tuyến cho đơn đang chờ xác nhận. Đây là cổng thanh toán mô phỏng phục vụ học tập.'],
+            ['Đặt dịch vụ spa, ăn uống như thế nào?', 'Vào Tiện ích & Dịch vụ, chọn dịch vụ, gắn với đơn đặt phòng của bạn, chọn ngày giờ sử dụng và gửi yêu cầu.'],
+            ['Tôi hủy đơn được không?', 'Bạn tự hủy được đơn còn chờ xác nhận trong Lịch sử đặt phòng; dịch vụ còn chờ xác nhận hủy trong Dịch vụ của tôi.'],
+            ['Đồ trong phòng bị hỏng thì báo ở đâu?', 'Khi đang lưu trú, mở Lịch sử đặt phòng và bấm Báo sự cố. Nhân viên phản hồi ngay tại trang đó.'],
+            ['Quên mật khẩu thì làm gì?', 'Vui lòng gửi yêu cầu qua trang Liên hệ, quản trị viên sẽ cấp mật khẩu tạm mới cho bạn.']].forEach(function (q, i) { %>
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="h<%= i %>"><button class="accordion-button <%= i ? 'collapsed' : '' %>" type="button" data-bs-toggle="collapse" data-bs-target="#c<%= i %>"><%= q[0] %></button></h2>
+          <div id="c<%= i %>" class="accordion-collapse collapse <%= i ? '' : 'show' %>" data-bs-parent="#faq"><div class="accordion-body"><%= q[1] %></div></div>
+        </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p>Website chỉ dùng cookie cần thiết: cookie phiên đăng nhập (connect.sid) để duy trì đăng nhập và bảo vệ biểu mẫu. Không dùng cookie quảng cáo hay theo dõi.</p>
+    <% } %>
+    <p class="mt-4 text-muted">Cần hỗ trợ thêm? <a href="/contact">Liên hệ với chúng tôi</a>.</p>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

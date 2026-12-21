@@ -1,0 +1,371 @@
+/* ==========================================================================
+   HOTELIER – CLIENT: giao diện HỘI VIÊN (đã đăng nhập) vs KHÁCH VÃNG LAI
+   ========================================================================== */
+:root {
+  --m-gold: #fea116;
+  --m-gold-soft: #f6c569;
+  --m-navy: #0f172b;
+  --m-navy-2: #1d2a48;
+}
+
+/* ---------- Top bar ---------- */
+.topbar-member {
+  background: linear-gradient(90deg, #fff8ea 0%, #ffffff 60%);
+  border-bottom: 2px solid var(--m-gold);
+}
+.topbar-guest {
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+.member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--m-navy);
+  background: linear-gradient(135deg, var(--m-gold-soft), var(--m-gold));
+  box-shadow: 0 3px 10px rgba(254, 161, 22, 0.35);
+}
+.topbar-links a {
+  color: var(--m-navy);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-left: 18px;
+}
+.topbar-links a i {
+  color: var(--m-gold);
+  margin-right: 6px;
+}
+.topbar-links a:hover {
+  color: var(--m-gold);
+}
+.guest-hint a {
+  color: var(--m-gold);
+  font-weight: 600;
+}
+
+/* ---------- Navbar: nút đặt phòng / đăng nhập ---------- */
+.btn-book-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border-radius: 30px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--m-navy) !important;
+  background: linear-gradient(135deg, var(--m-gold-soft), var(--m-gold));
+  box-shadow: 0 6px 18px rgba(254, 161, 22, 0.4);
+  transition: all 0.3s ease;
+  animation: bookPulse 2.8s ease-in-out infinite;
+}
+.btn-book-nav:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(254, 161, 22, 0.55);
+}
+@keyframes bookPulse {
+  0%, 100% { box-shadow: 0 6px 18px rgba(254, 161, 22, 0.4); }
+  50% { box-shadow: 0 6px 26px rgba(254, 161, 22, 0.75); }
+}
+.btn-login-nav {
+  padding: 8px 20px;
+  border-radius: 30px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.btn-login-nav:hover {
+  color: var(--m-navy);
+  background: #fff;
+}
+.nav-link-locked i {
+  font-size: 0.7rem;
+  margin-left: 4px;
+  opacity: 0.7;
+}
+
+/* ---------- Chip tài khoản + dropdown ---------- */
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 40px;
+  border: 1px solid rgba(254, 161, 22, 0.55);
+  background: rgba(254, 161, 22, 0.08);
+  color: #fff;
+  cursor: pointer;
+}
+.account-chip:hover {
+  background: rgba(254, 161, 22, 0.18);
+  color: #fff;
+}
+.account-chip .avatar-sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--m-gold);
+}
+.avatar-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--m-navy);
+  background: linear-gradient(135deg, var(--m-gold-soft), var(--m-gold));
+}
+.account-chip .avatar-initial {
+  width: 38px;
+  height: 38px;
+  font-size: 1rem;
+}
+.account-chip .acc-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.1;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-chip .acc-tier {
+  display: block;
+  font-size: 0.6rem;
+  letter-spacing: 1.5px;
+  color: var(--m-gold-soft);
+  text-transform: uppercase;
+}
+
+.member-menu.dropdown-menu {
+  min-width: 280px;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(15, 23, 43, 0.3);
+}
+.member-menu .mm-head {
+  padding: 22px 20px 16px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--m-navy), var(--m-navy-2));
+  border-bottom: 3px solid var(--m-gold);
+}
+.member-menu .mm-head img,
+.member-menu .mm-head .avatar-initial {
+  width: 76px;
+  height: 76px;
+  font-size: 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--m-gold);
+  margin-bottom: 10px;
+}
+.member-menu .mm-head .mm-name { font-weight: 700; font-size: 1.05rem; }
+.member-menu .mm-head .mm-mail { font-size: 0.78rem; color: rgba(255,255,255,.6); }
+.member-menu .dropdown-item {
+  padding: 11px 20px;
+  font-size: 0.92rem;
+}
+.member-menu .dropdown-item i {
+  width: 22px;
+  color: var(--m-gold);
+}
+.member-menu .dropdown-item:hover {
+  background: rgba(254, 161, 22, 0.12);
+}
+.member-menu .dropdown-item.text-danger i { color: #dc3545; }
+
+/* ---------- Dải chào hội viên / dải mời đăng ký (trang chủ) ---------- */
+.member-band {
+  position: relative;
+  margin-bottom: 40px; /* giữ margin auto trái/phải của .container-xxl */
+  z-index: 2;
+}
+.member-band .mb-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 32px;
+  border-radius: 16px;
+  color: #fff;
+  background:
+    linear-gradient(100deg, rgba(15, 23, 43, 0.97) 40%, rgba(15, 23, 43, 0.8)),
+    url("/client/img/carousel-2.jpg") center / cover;
+  border: 1px solid rgba(254, 161, 22, 0.5);
+  box-shadow: 0 18px 50px rgba(15, 23, 43, 0.25);
+}
+.member-band .mb-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--m-gold);
+}
+.member-band h3 { color: #fff; margin: 4px 0; font-size: 1.6rem; }
+.member-band h3 span { color: var(--m-gold-soft); }
+.member-band p { margin: 0; color: rgba(255,255,255,.7); }
+.member-band .mb-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.member-band .mb-actions .btn { border-radius: 30px; padding: 11px 26px; }
+.member-band.is-guest .mb-card {
+  background:
+    linear-gradient(100deg, rgba(15, 23, 43, 0.97) 40%, rgba(15, 23, 43, 0.85)),
+    url("/client/img/carousel-1.jpg") center / cover;
+}
+.perk-list { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; font-size: .85rem; color: rgba(255,255,255,.8); }
+.perk-list i { color: var(--m-gold); margin-right: 6px; }
+
+/* ---------- Nút đặt ngay ở thẻ phòng ---------- */
+.btn-room-book {
+  border-radius: 30px !important;
+}
+.btn-room-book.is-member {
+  background: linear-gradient(135deg, var(--m-gold-soft), var(--m-gold));
+  border: 0;
+  color: var(--m-navy);
+  font-weight: 700;
+}
+.btn-room-book.is-guest {
+  background: transparent;
+  color: var(--m-navy);
+  border: 1px dashed #b9a98a;
+}
+.btn-room-book.is-guest:hover { background: var(--m-navy); color: #fff; }
+
+/* ---------- Dải hội viên trên trang đặt phòng ---------- */
+.booking-member-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff8ea, #fff);
+  border: 1px solid rgba(254, 161, 22, 0.5);
+  box-shadow: 0 8px 24px rgba(254, 161, 22, 0.12);
+}
+.booking-member-strip .avatar-initial,
+.booking-member-strip img {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  font-size: 1.3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--m-gold);
+}
+.booking-member-strip .bms-title { font-weight: 700; color: var(--m-navy); }
+.booking-member-strip .bms-sub { font-size: .85rem; color: #6b7280; }
+
+/* ---------- Trang chào mừng sau đăng nhập ---------- */
+body.welcome-body {
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Be Vietnam Pro", "Heebo", sans-serif;
+  color: #fff;
+  background:
+    linear-gradient(rgba(15, 23, 43, 0.86), rgba(15, 23, 43, 0.92)),
+    url("/client/img/carousel-1.jpg") center / cover fixed;
+}
+.welcome-card {
+  width: min(520px, 92vw);
+  padding: 46px 40px 38px;
+  text-align: center;
+  border-radius: 22px;
+  background: rgba(15, 23, 43, 0.72);
+  border: 1px solid rgba(254, 161, 22, 0.55);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  animation: wcIn 0.7s ease both;
+}
+@keyframes wcIn { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+.welcome-card .wc-brand {
+  font-family: "Playfair Display", Georgia, serif;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--m-gold);
+  font-size: 1.1rem;
+  margin-bottom: 22px;
+}
+.wc-check {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 22px;
+}
+.wc-check circle {
+  fill: none;
+  stroke: var(--m-gold);
+  stroke-width: 3;
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: wcDraw 0.9s 0.2s ease forwards;
+}
+.wc-check path {
+  fill: none;
+  stroke: var(--m-gold-soft);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: wcDraw 0.5s 0.95s ease forwards;
+}
+@keyframes wcDraw { to { stroke-dashoffset: 0; } }
+.welcome-card h1 {
+  font-family: "Playfair Display", Georgia, serif;
+  color: #fff;
+  font-size: 2rem;
+  margin-bottom: 6px;
+}
+.welcome-card .wc-name { color: var(--m-gold-soft); font-weight: 600; font-size: 1.15rem; }
+.welcome-card .wc-sub { color: rgba(255,255,255,.7); margin: 14px 0 22px; }
+.wc-progress {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.wc-progress > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--m-gold-soft), var(--m-gold));
+  animation: wcBar 3s 0.4s linear forwards;
+}
+@keyframes wcBar { to { width: 100%; } }
+.welcome-card .btn-go {
+  display: inline-block;
+  text-decoration: none;
+  padding: 13px 34px;
+  border-radius: 30px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: .85rem;
+  color: var(--m-navy);
+  background: linear-gradient(135deg, var(--m-gold-soft), var(--m-gold));
+  box-shadow: 0 8px 22px rgba(254, 161, 22, 0.4);
+}
+.welcome-card .btn-go:hover { transform: translateY(-2px); color: var(--m-navy); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-book-nav, .welcome-card, .wc-check circle, .wc-check path, .wc-progress > span { animation: none !important; }
+  .wc-check circle, .wc-check path { stroke-dashoffset: 0; }
+  .wc-progress > span { width: 100%; }
+}

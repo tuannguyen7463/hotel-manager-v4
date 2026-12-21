@@ -1,0 +1,20 @@
+<%# Ô tìm nhanh: gửi thẳng tới trang danh sách phòng với bộ lọc đã chọn %>
+<form class="qs" method="get" action="/rooms" aria-label="Tìm phòng nhanh">
+  <div><label for="qsIn">Ngày nhận phòng</label><input class="form-control" type="date" id="qsIn" name="checkIn" /></div>
+  <div><label for="qsOut">Ngày trả phòng</label><input class="form-control" type="date" id="qsOut" name="checkOut" /></div>
+  <div><label for="qsType">Loại phòng</label>
+    <select class="form-select" id="qsType" name="type"><option value="">Tất cả</option><option>Single</option><option>Double</option><option>Suite</option><option>Deluxe</option><option>Nhà nguyên căn</option></select></div>
+  <div><label for="qsGuests">Số khách</label>
+    <select class="form-select" id="qsGuests" name="guests"><option value="">Bất kỳ</option><option value="1">1 người</option><option value="2">2 người</option><option value="3">3 người</option><option value="4">4 người</option></select></div>
+  <button class="btn btn-primary">Tìm phòng</button>
+</form>
+<script>
+  (function () {
+    var a = document.getElementById('qsIn'), b = document.getElementById('qsOut');
+    var iso = function (d) { return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    var next = function (v) { var d = new Date(v + 'T00:00'); d.setDate(d.getDate() + 1); return iso(d); };
+    a.min = iso(new Date()); b.min = next(a.min);
+    a.onchange = function () { if (!a.value) return; b.min = next(a.value); if (!b.value || b.value <= a.value) b.value = b.min; };
+    b.onchange = function () { if (b.value && !a.value) { a.focus(); a.required = true; } };
+  })();
+</script>

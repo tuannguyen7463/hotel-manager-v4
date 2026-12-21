@@ -1,0 +1,57 @@
+<%- include('../layout/page-start', { pageTitle: 'Mã giảm giá' }); -%>
+<div class="row g-4 mt-1">
+  <div class="col-xl-4">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-plus me-1"></i>Tạo mã mới</div>
+      <div class="card-body">
+        <form method="post" action="/admin/coupon/create">
+          <div class="mb-2"><label class="form-label" for="code">Mã *</label><input class="form-control text-uppercase" id="code" name="code" required maxlength="30" placeholder="VD: SUMMER20"></div>
+          <div class="mb-2"><label class="form-label" for="description">Mô tả</label><input class="form-control" id="description" name="description" maxlength="255"></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label" for="discountType">Loại</label>
+              <select class="form-select" id="discountType" name="discountType"><option value="PERCENT">Phần trăm (%)</option><option value="FIXED">Số tiền (đ)</option></select></div>
+            <div class="col-6"><label class="form-label" for="discountValue">Giá trị *</label><input class="form-control" id="discountValue" name="discountValue" type="number" min="1" required></div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label" for="maxDiscount">Giảm tối đa (đ)</label><input class="form-control" id="maxDiscount" name="maxDiscount" type="number" min="0"></div>
+            <div class="col-6"><label class="form-label" for="minOrder">Đơn tối thiểu (đ)</label><input class="form-control" id="minOrder" name="minOrder" type="number" min="0" value="0"></div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label" for="startDate">Từ ngày *</label><input class="form-control" id="startDate" name="startDate" type="date" required></div>
+            <div class="col-6"><label class="form-label" for="endDate">Đến ngày *</label><input class="form-control" id="endDate" name="endDate" type="date" required></div>
+          </div>
+          <div class="mb-2"><label class="form-label" for="usageLimit">Số lượt dùng tối đa (để trống = không giới hạn)</label><input class="form-control" id="usageLimit" name="usageLimit" type="number" min="1"></div>
+          <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="isActive" name="isActive" checked><label class="form-check-label" for="isActive">Kích hoạt</label></div>
+          <button class="btn btn-primary w-100" type="submit">Tạo mã</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="card-header"><i class="fas fa-ticket-alt me-1"></i>Danh sách mã (<%= coupons.length %>)</div>
+      <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr><th>Mã</th><th>Giảm</th><th>Điều kiện</th><th>Hiệu lực</th><th>Đã dùng</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody>
+            <% coupons.forEach(function (c) { const now = new Date(); const expired = c.endDate < now; %>
+            <tr>
+              <td><strong><%= c.code %></strong><div class="small text-muted"><%= c.description || '' %></div></td>
+              <td><%= c.discountType === 'PERCENT' ? c.discountValue + '%' : c.discountValue.toLocaleString('vi-VN') + 'đ' %><%= c.maxDiscount ? ' (tối đa ' + c.maxDiscount.toLocaleString('vi-VN') + 'đ)' : '' %></td>
+              <td class="small">Đơn từ <%= c.minOrder.toLocaleString('vi-VN') %>đ</td>
+              <td class="small"><%= c.startDate.toLocaleDateString('vi-VN') %> – <%= c.endDate.toLocaleDateString('vi-VN') %></td>
+              <td><%= c.usedCount %><%= c.usageLimit ? '/' + c.usageLimit : '' %></td>
+              <td><span class="badge bg-<%= !c.isActive ? 'secondary' : expired ? 'warning' : 'success' %>"><%= !c.isActive ? 'Đã khóa' : expired ? 'Hết hạn' : 'Đang chạy' %></span></td>
+              <td class="text-nowrap">
+                <form class="d-inline" method="post" action="/admin/coupon/<%= c.id %>/toggle"><button class="btn btn-sm btn-outline-secondary" type="submit"><%= c.isActive ? 'Khóa' : 'Mở' %></button></form>
+                <form class="d-inline" method="post" action="/admin/coupon/<%= c.id %>/delete" data-confirm="Xóa mã <%= c.code %>?"><button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button></form>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../layout/page-end'); -%>

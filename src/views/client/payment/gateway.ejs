@@ -1,0 +1,32 @@
+<%- include('../layout/header'); -%>
+<div class="container-xxl py-5">
+  <div class="container" style="max-width: 560px;">
+    <div class="card shadow">
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-shield-alt me-2"></i>Cổng thanh toán (môi trường thử nghiệm)</span>
+        <span class="badge bg-warning text-dark">SANDBOX</span>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">Đây là cổng thanh toán mô phỏng dùng cho kiểm thử. Không có tiền thật được trừ.</p>
+        <table class="table table-sm">
+          <tr><th>Mã giao dịch</th><td><code><%= q.txnRef %></code></td></tr>
+          <tr><th>Nội dung</th><td><%= q.orderInfo %></td></tr>
+          <tr><th>Phương thức</th><td><%= q.method %></td></tr>
+          <tr><th>Số tiền</th><td class="fw-bold text-danger"><%= Number(q.amount).toLocaleString('vi-VN') %> đ</td></tr>
+        </table>
+        <form method="post" action="/payment/gateway/complete">
+          <% ['txnRef','amount','orderInfo','method','returnUrl','signature'].forEach(function (k) { %>
+          <input type="hidden" name="<%= k %>" value="<%= q[k] %>" />
+          <% }) %>
+          <div class="d-grid gap-2">
+            <button class="btn btn-success" name="result" value="success" type="submit"><i class="fas fa-check me-2"></i>Thanh toán thành công</button>
+            <button class="btn btn-outline-warning" name="result" value="insufficient" type="submit">Mô phỏng: không đủ số dư</button>
+            <button class="btn btn-outline-secondary" name="result" value="cancel" type="submit">Hủy giao dịch</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="margin-bottom: 120px"></div>
+<%- include('../layout/footer'); -%>

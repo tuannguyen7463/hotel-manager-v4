@@ -1,0 +1,104 @@
+<%- include('../layout/header'); -%>
+<% const _img = (r) => r.image ? '/images/product/' + r.image : '/client/img/room-1.jpg'; const _isMember = (typeof user !== 'undefined' && user); %>
+<div class="container-xxl py-5" style="margin-bottom: 120px">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="/rooms">Phòng</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= room.name %></li>
+      </ol>
+    </nav>
+    <% if (typeof success_msg !== 'undefined' && success_msg.length) { %><div class="alert alert-success" data-flash="success"><%= success_msg[0] %></div><% } %>
+    <% if (typeof error_msg !== 'undefined' && error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <% const _gal = [_img(room)].concat((room.images || []).map(function (i) { return '/images/product/' + i.url; })).filter(function (u, i, a) { return a.indexOf(u) === i; }); %>
+        <img id="mainRoomImg" class="img-fluid rounded shadow w-100" style="height:420px;object-fit:cover" src="<%= _gal[0] %>" alt="Ảnh <%= room.name %>">
+        <% if (_gal.length > 1) { %>
+        <div class="d-flex gap-2 mt-2 flex-wrap" aria-label="Thư viện ảnh phòng">
+          <% _gal.forEach(function (u, i) { %>
+          <button type="button" class="p-0 border-0 bg-transparent room-thumb" data-src="<%= u %>" aria-label="Xem ảnh <%= i + 1 %>">
+            <img src="<%= u %>" alt="Ảnh <%= i + 1 %> của <%= room.name %>" class="rounded <%= i === 0 ? 'border border-3 border-primary' : 'border' %>" style="width:96px;height:68px;object-fit:cover">
+          </button>
+          <% }) %>
+        </div>
+        <script>
+          document.querySelectorAll('.room-thumb').forEach(function (b) {
+            b.addEventListener('click', function () {
+              document.getElementById('mainRoomImg').src = b.dataset.src;
+              document.querySelectorAll('.room-thumb img').forEach(function (im) { im.className = 'rounded border'; });
+              b.querySelector('img').className = 'rounded border border-3 border-primary';
+            });
+          });
+        </script>
+        <% } %>
+        <h4 class="mt-4">Mô tả</h4>
+        <p><%= room.description || 'Chưa có mô tả.' %></p>
+        <% if (room.amenityList.length) { %>
+        <h4 class="mt-4">Tiện ích</h4>
+        <ul class="list-inline">
+          <% room.amenityList.forEach(function (a) { %><li class="list-inline-item badge bg-light text-dark border p-2 mb-2"><i class="fa fa-check text-primary me-1"></i><%= a %></li><% }) %>
+        </ul>
+        <% } %>
+
+        <h4 class="mt-4" id="reviews">Đánh giá của khách (<%= rating.count %>)</h4>
+        <% if (reviews.length === 0) { %>
+        <p class="text-muted">Chưa có đánh giá nào cho phòng này.</p>
+        <% } %>
+        <% reviews.forEach(function (rv) { %>
+        <div class="border rounded p-3 mb-3">
+          <div class="d-flex justify-content-between">
+            <strong><%= (rv.user && rv.user.fullName) || 'Khách' %></strong>
+            <small class="text-muted"><%= new Date(rv.createdAt).toLocaleDateString('vi-VN') %></small>
+          </div>
+          <div><%- include('_stars', { value: rv.rating }) %></div>
+          <% if (rv.comment) { %><p class="mb-0 mt-1"><%= rv.comment %></p><% } %>
+        </div>
+        <% }) %>
+        <p class="small text-muted">Chỉ khách đã lưu trú (đơn đã trả phòng) mới có thể đánh giá, từ trang Lịch sử đặt phòng.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="bg-light rounded p-4 shadow-sm position-sticky" style="top: 20px">
+          <div class="d-flex justify-content-between align-items-start">
+            <h2 class="mb-1"><%= room.name %></h2>
+            <% if (_isMember) { %>
+            <form method="post" action="/wishlist/<%= room.id %>">
+              <input type="hidden" name="back" value="/rooms/<%= room.id %>">
+              <button class="btn btn-outline-danger btn-sm" type="submit"><i class="<%= isWished ? 'fas' : 'far' %> fa-heart me-1"></i><%= isWished ? 'Đã yêu thích' : 'Yêu thích' %></button>
+            </form>
+            <% } %>
+          </div>
+          <div class="mb-2"><span class="badge bg-secondary"><%= room.type %></span><% if (room.type === 'Nhà nguyên căn') { %> <span class="badge bg-primary"><i class="fa fa-home me-1"></i>Thuê trọn căn, tối đa <%= room.capacity %> khách</span><% } %></div>
+          <div class="mb-3"><%- include('_stars', { value: rating.avg }) %> <small class="text-muted"><%= rating.count ? rating.avg + '/5 từ ' + rating.count + ' đánh giá' : 'Chưa có đánh giá' %></small></div>
+          <h3 class="text-primary"><%= room.price.toLocaleString('vi-VN') %>đ <small class="text-muted fs-6">/ đêm</small></h3>
+          <p><i class="fa fa-user text-primary me-2"></i>Tối đa <%= room.capacity %> người</p>
+          <% if (room.status === 'CLEANING') { %><p class="small text-muted">Phòng đang được dọn, có thể đặt cho các ngày từ ngày mai.</p><% } %>
+          <% if (room.status === 'MAINTENANCE') { %>
+          <div class="alert alert-warning">Phòng đang bảo trì, tạm thời không nhận đặt.</div>
+          <% } else { %>
+          <form method="get" action="/booking">
+            <input type="hidden" name="roomType" value="<%= room.type %>">
+            <input type="hidden" name="roomId" value="<%= room.id %>">
+            <div class="row g-2 mb-3">
+              <div class="col-6"><label class="form-label small" for="dIn">Nhận phòng</label><input type="date" id="dIn" class="form-control" name="checkInDate" value="<%= checkIn %>"></div>
+              <div class="col-6"><label class="form-label small" for="dOut">Trả phòng</label><input type="date" id="dOut" class="form-control" name="checkOutDate" value="<%= checkOut %>"></div>
+            </div>
+            <button class="btn btn-primary w-100 py-2" type="submit"><i class="fa fa-calendar-check me-2"></i>Đặt phòng này</button>
+          </form>
+          <% } %>
+        </div>
+        <% if (similar.length) { %>
+        <h5 class="mt-4">Phòng tương tự</h5>
+        <% similar.forEach(function (s) { %>
+        <a class="d-flex align-items-center mb-2 text-dark" href="/rooms/<%= s.id %>">
+          <img src="<%= _img(s) %>" alt="" style="width:70px;height:50px;object-fit:cover" class="rounded me-2">
+          <span><%= s.name %><br><small class="text-primary"><%= s.price.toLocaleString('vi-VN') %>đ/đêm</small></span>
+        </a>
+        <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

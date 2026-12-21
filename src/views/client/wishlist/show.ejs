@@ -1,0 +1,30 @@
+<%- include('../layout/header'); -%>
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container">
+    <h1 class="mb-4">Phòng <span class="text-primary">yêu thích</span></h1>
+    <% if (typeof success_msg !== 'undefined' && success_msg.length) { %><div class="alert alert-success" data-flash="success"><%= success_msg[0] %></div><% } %>
+    <% if (typeof error_msg !== 'undefined' && error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+    <% if (items.length === 0) { %>
+    <div class="alert alert-info">Bạn chưa có phòng yêu thích nào. <a href="/rooms" class="alert-link">Khám phá phòng</a></div>
+    <% } %>
+    <div class="row g-4">
+      <% items.forEach(function (it) { const r = it.room; %>
+      <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+          <img class="card-img-top" style="height:180px;object-fit:cover" src="<%= r.image ? '/images/product/' + r.image : '/client/img/room-1.jpg' %>" alt="Ảnh <%= r.name %>">
+          <div class="card-body">
+            <h5 class="card-title"><%= r.name %> <span class="badge bg-secondary"><%= r.type %></span></h5>
+            <p class="text-primary mb-1"><%= r.price.toLocaleString('vi-VN') %>đ/đêm</p>
+            <p class="small text-muted">Tối đa <%= r.capacity %> người<%= r.status === 'MAINTENANCE' ? ' · đang bảo trì' : '' %></p>
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-primary" href="/rooms/<%= r.id %>">Xem chi tiết</a>
+              <form method="post" action="/wishlist/<%= r.id %>"><input type="hidden" name="back" value="/wishlist"><button class="btn btn-sm btn-outline-danger" type="submit">Bỏ yêu thích</button></form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

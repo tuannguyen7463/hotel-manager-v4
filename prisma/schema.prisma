@@ -1,0 +1,385 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String   @db.MediumText
+  expiresAt DateTime
+}
+
+model User {
+  id          Int     @id @default(autoincrement())
+  username    String  @unique @db.VarChar(255)
+  password    String  @db.VarChar(255)
+  fullName    String? @db.VarChar(255)
+  phone       String? @db.VarChar(20)
+  address     String? @db.VarChar(500)
+  avatar      String? @db.VarChar(255)
+  accountType String  @db.VarChar(50)
+
+  role   Role @relation(fields: [roleId], references: [id])
+  roleId Int
+
+  bookings        Booking[]
+  payments        Payment[]
+  bookingServices BookingService[]
+  reviews         Review[]
+  wishlists       Wishlist[]
+  incidents       IncidentReport[]
+
+  @@map("users")
+}
+
+model Role {
+  id          Int    @id @default(autoincrement())
+  name        String @unique @db.VarChar(100)
+  description String @db.VarChar(255)
+
+  users User[]
+
+  @@map("roles")
+}
+
+model Room {
+  id            Int        @id @default(autoincrement())
+  name          String     @unique @db.VarChar(255)
+  type          String     @db.VarChar(100)
+  price         Int
+  status        RoomStatus @default(AVAILABLE)
+  image         String?    @db.VarChar(255)
+  description   String?    @db.MediumText
+  capacity      Int        @default(2)
+  amenities     String?    @db.VarChar(500) // danh sách tiện ích, phân tách bằng dấu phẩy
+  createdAt     DateTime   @default(now())
+  // Thời điểm phòng chuyển sang chờ dọn / bảo trì (null khi phòng sẵn sàng)
+  notReadySince DateTime?
+
+  incidents    IncidentReport[]
+  roomBookings RoomBooking[]
+  Booking      Booking[]
+  reviews      Review[]
+  wishlists    Wishlist[]
+  images       RoomImage[]
+
+  @@map("rooms")
+}
+
+// Thư viện ảnh của phòng (ngoài ảnh đại diện rooms.image)
+model RoomImage {
+  id        Int      @id @default(autoincrement())
+  url       String   @db.VarChar(255) // tên tệp trong public/images/product
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  room   Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  roomId Int
+
+  @@index([roomId])
+  @@map("room_images")
+}
+
+// Liên hệ / hỗ trợ từ trang Liên hệ
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(255)
+  phone     String?  @db.VarChar(20)
+  subject   String   @db.VarChar(150)
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  // Tên nhân viên đã nhập hộ khách (null = khách tự gửi)
+  enteredBy String? @db.VarChar(100)
+
+  @@map("contact_messages")
+}
+
+// Khách đang lưu trú báo sự cố trong phòng (đèn, điều hòa, tivi...)
+model IncidentReport {
+  id          Int            @id @default(autoincrement())
+  category    String         @db.VarChar(30) // LIGHT, AIRCON, TV... (services/incident.service.ts)
+  description String         @db.VarChar(1000)
+  isUrgent    Boolean        @default(false)
+  status      IncidentStatus @default(NEW)
+  adminNote   String?        @db.VarChar(500) // phản hồi của khách sạn, khách nhìn thấy
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  resolvedAt  DateTime?
+  // Tên nhân viên đã nhập hộ khách (null = khách tự gửi)
+  enteredBy String? @db.VarChar(100)
+
+  user      User    @relation(fields: [userId], references: [id])
+  userId    Int
+  room      Room    @relation(fields: [roomId], references: [id])
+  roomId    Int
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  bookingId Int
+
+  @@index([status])
+  @@map("incident_reports")
+}
+
+enum IncidentStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  CANCELLED
+}
+
+enum ServiceOrderStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model Booking {
+  id             Int           @id @default(autoincrement())
+  totalPrice     Int // số tiền phải trả sau giảm giá
+  subtotal       Int           @default(0) // giá phòng x số đêm, trước giảm giá
+  discountAmount Int           @default(0)
+  couponCode     String?       @db.VarChar(50)
+  checkInDate    DateTime
+  checkOutDate   DateTime
+  status         BookingStatus @default(PENDING)
+  guestName      String        @db.VarChar(255)
+  guestPhone     String        @db.VarChar(20)
+  guestEmail     String?       @db.VarChar(255)
+  guestCount     Int           @default(1)
+  specialRequest String?       @db.MediumText
+  createdAt      DateTime      @default(now())
+  holdUntil      DateTime? // đơn chưa thanh toán được giữ phòng đến lúc này
+
+  user   User @relation(fields: [userId], references: [id])
+  userId Int
+
+  payment Payment?
+
+  bookingServices BookingService[]
+  roomBookings    RoomBooking[]
+  Room            Room?            @relation(fields: [roomId], references: [id])
+  roomId          Int?
+  coupon          Coupon?          @relation(fields: [couponId], references: [id])
+  couponId        Int?
+  review          Review?
+  incidents       IncidentReport[]
+
+  @@index([roomId, status, checkInDate, checkOutDate])
+  @@index([userId])
+  @@map("bookings")
+}
+
+model RoomBooking {
+  id       Int @id @default(autoincrement())
+  price    Int
+  quantity Int // Số đêm ở
+
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  bookingId Int
+
+  room   Room @relation(fields: [roomId], references: [id])
+  roomId Int
+
+  @@unique([bookingId, roomId]) // Một booking chỉ book 1 room
+  @@map("room_booking")
+}
+
+model BookingService {
+  id          Int                @id @default(autoincrement())
+  price       Int // đơn giá tại thời điểm đặt
+  quantity    Int
+  totalPrice  Int                @default(0)
+  serviceDate DateTime? // ngày sử dụng dịch vụ (trong thời gian lưu trú)
+  serviceTime String?            @db.VarChar(5) // giờ sử dụng HH:mm
+  note        String?            @db.VarChar(500)
+  status      ServiceOrderStatus @default(PENDING)
+  createdAt   DateTime           @default(now())
+
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  bookingId Int
+
+  service   Service @relation(fields: [serviceId], references: [id])
+  serviceId Int
+  User      User?   @relation(fields: [userId], references: [id])
+  userId    Int?
+
+  @@index([bookingId])
+  @@index([status])
+  @@map("booking_service")
+}
+
+model Service {
+  id          Int     @id @default(autoincrement())
+  name        String  @db.VarChar(255)
+  price       Int
+  description String? @db.MediumText
+  shortDesc   String? @db.VarChar(255)
+  image       String? @db.VarChar(255)
+  isActive    Boolean @default(true)
+  category    String  @default("OTHER") @db.VarChar(30) // DINING, SPA, SPORT, EVENT, GYM, OTHER
+  unit        String  @default("lượt") @db.VarChar(30) // đơn vị tính: lượt, người, giờ, suất...
+  openHours   String? @db.VarChar(100)
+  sortOrder   Int     @default(0)
+
+  bookingServices BookingService[]
+
+  @@map("services")
+}
+
+model Payment {
+  id             Int           @id @default(autoincrement())
+  bookingId      Int           @unique
+  totalAmount    Int
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(PENDING)
+  paymentRef     String?
+  transactionRef String?       @unique @db.VarChar(64) // mã giao dịch với cổng thanh toán (online)
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  User    User?   @relation(fields: [userId], references: [id])
+  userId  Int?
+
+  @@map("payments")
+}
+
+enum RoomStatus {
+  AVAILABLE
+  BOOKED
+  MAINTENANCE
+  CLEANING
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+  MOBILE_PAYMENT
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  rating    Int // 1..5
+  comment   String?  @db.Text
+  isHidden  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  // Tên nhân viên đã nhập hộ khách (null = khách tự gửi)
+  enteredBy String? @db.VarChar(100)
+
+  user      User    @relation(fields: [userId], references: [id])
+  userId    Int
+  room      Room    @relation(fields: [roomId], references: [id])
+  roomId    Int
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  bookingId Int     @unique // mỗi đơn chỉ được đánh giá 1 lần
+
+  @@index([roomId])
+  @@map("reviews")
+}
+
+model Wishlist {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+
+  user   User @relation(fields: [userId], references: [id])
+  userId Int
+  room   Room @relation(fields: [roomId], references: [id])
+  roomId Int
+
+  @@unique([userId, roomId])
+  @@map("wishlists")
+}
+
+model Coupon {
+  id            Int          @id @default(autoincrement())
+  code          String       @unique @db.VarChar(50)
+  description   String?      @db.VarChar(255)
+  discountType  DiscountType
+  discountValue Int // % (1..100) hoặc số tiền cố định
+  maxDiscount   Int? // trần giảm cho loại PERCENT
+  minOrder      Int          @default(0)
+  startDate     DateTime
+  endDate       DateTime
+  usageLimit    Int? // null = không giới hạn
+  usedCount     Int          @default(0)
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+
+  bookings Booking[]
+
+  @@map("coupons")
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+// Tri thức của trợ lý đặt phòng, quản trị sửa ở /admin/knowledge
+model KnowledgeEntry {
+  id        Int      @id @default(autoincrement())
+  systemKey String?  @unique @db.VarChar(30) // mục mẫu; null = quản trị tự thêm
+  title     String   @db.VarChar(120)
+  keywords  String   @db.Text // cách nhau bằng dấu phẩy
+  answer    String   @db.Text
+  links     String   @default("") @db.VarChar(255) // đường dẫn cách nhau bằng dấu phẩy
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@map("assistant_knowledge")
+}
+
+// Giao diện theo mùa / ngày lễ: quản trị chỉnh ở /admin/season. Mặc định của từng mùa nằm trong src/services/season.service.ts
+model SeasonTheme {
+  key       String   @id @db.VarChar(30)
+  startMd   String   @db.VarChar(5) // "MM-DD", lặp lại hằng năm
+  endMd     String   @db.VarChar(5)
+  isEnabled Boolean  @default(true) // có tự bật theo ngày hay không
+  greeting  String   @db.VarChar(200)
+  linkLabel String   @db.VarChar(40)
+  linkHref  String   @db.VarChar(100)
+  effects   Boolean  @default(true) // hiệu ứng động (tuyết rơi...)
+  heroTitle String?  @db.VarChar(120) // dòng chữ lớn trên ảnh đầu trang chủ
+  heroImage String?  @db.VarChar(200) // ảnh quản trị viên tải lên, trống = ảnh vẽ sẵn
+  updatedAt DateTime @updatedAt
+
+  @@map("season_themes")
+}
+
+// Cài đặt chung dạng khóa/giá trị (vd "season.mode")
+model SiteSetting {
+  key       String   @id @db.VarChar(50)
+  value     String   @db.VarChar(255)
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}

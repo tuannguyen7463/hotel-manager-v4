@@ -1,0 +1,101 @@
+<%- include('../layout/header'); -%>
+<% const _price = service.price === 0 ? 'Miễn phí' : service.price.toLocaleString('vi-VN') + 'đ / ' + service.unit;
+   const _d = (d) => new Date(d).toISOString().slice(0, 10);
+   const _vn = (d) => new Date(d).toLocaleDateString('vi-VN', { timeZone: 'UTC' });
+   const _inv = (f) => form.errorField === f ? 'is-invalid' : '';
+   const _isMember = (typeof user !== 'undefined' && user); %>
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/service">Tiện ích & Dịch vụ</a></li>
+        <li class="breadcrumb-item"><a href="/service#<%= category.key.toLowerCase() %>"><%= category.label %></a></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= service.name %></li>
+      </ol>
+    </nav>
+    <% if (typeof error_msg !== 'undefined' && error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+    <div class="row g-5">
+      <div class="col-lg-6">
+        <% const _img = service.image ? '/images/service/' + service.image : (category.image ? '/images/service/' + category.image : null); %>
+        <% if (_img) { %>
+        <img class="img-fluid rounded shadow w-100 mb-4" style="max-height:340px;object-fit:cover" src="<%= _img %>" alt="<%= service.name %>">
+        <% } else { %>
+        <div class="rounded shadow w-100 mb-4 d-flex align-items-center justify-content-center" style="height:240px;background:linear-gradient(135deg,#0f172b,#1e3a5f)"><i class="fa <%= category.icon %> fa-5x text-primary"></i></div>
+        <% } %>
+        <h1 class="mb-2"><%= service.name %></h1>
+        <p class="mb-2"><span class="badge bg-dark"><i class="fa <%= category.icon %> me-1"></i><%= category.label %></span></p>
+        <h4 class="text-primary"><%= _price %></h4>
+        <% if (service.openHours) { %><p><i class="far fa-clock text-primary me-2"></i>Giờ phục vụ: <%= service.openHours %></p><% } %>
+        <p><%= service.description || service.shortDesc || '' %></p>
+      </div>
+      <div class="col-lg-6">
+        <div class="bg-light rounded p-4">
+          <h4 class="mb-3">Đặt dịch vụ</h4>
+          <% if (!_isMember) { %>
+            <div class="alert alert-info mb-0">Vui lòng <a href="/login" class="alert-link">đăng nhập</a> để đặt dịch vụ kèm đơn đặt phòng.</div>
+          <% } else if (bookings.length === 0) { %>
+            <div class="alert alert-warning mb-0">Dịch vụ được đặt kèm một đơn đặt phòng còn hiệu lực. Bạn chưa có đơn nào phù hợp. <a href="/booking" class="alert-link">Đặt phòng ngay</a></div>
+          <% } else { %>
+          <form method="post" action="/service-order" novalidate>
+            <input type="hidden" name="serviceId" value="<%= service.id %>">
+            <div class="form-floating mb-3">
+              <select class="form-select <%= _inv('bookingId') %>" id="bookingId" name="bookingId" required>
+                <% bookings.forEach(function (b) { %>
+                <option value="<%= b.id %>" data-in="<%= _d(b.checkInDate) %>" data-out="<%= _d(b.checkOutDate) %>" <%= String(form.bookingId) === String(b.id) ? 'selected' : '' %>>Đơn #<%= b.id %> · <%= b.Room ? b.Room.name : '' %> · <%= _vn(b.checkInDate) %> → <%= _vn(b.checkOutDate) %></option>
+                <% }) %>
+              </select>
+              <label for="bookingId">Gắn với đơn đặt phòng *</label>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <div class="form-floating">
+                  <input type="date" class="form-control <%= _inv('serviceDate') %>" id="serviceDate" name="serviceDate" required value="<%= form.serviceDate || '' %>">
+                  <label for="serviceDate">Ngày sử dụng *</label>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-floating">
+                  <input type="time" class="form-control <%= _inv('serviceTime') %>" id="serviceTime" name="serviceTime" value="<%= form.serviceTime || '' %>">
+                  <label for="serviceTime">Giờ sử dụng</label>
+                </div>
+              </div>
+            </div>
+            <div class="form-floating mb-3">
+              <input type="number" class="form-control <%= _inv('quantity') %>" id="quantity" name="quantity" min="1" max="50" required value="<%= form.quantity || 1 %>">
+              <label for="quantity">Số lượng (<%= service.unit %>) *</label>
+            </div>
+            <div class="form-floating mb-3">
+              <textarea class="form-control" id="note" name="note" maxlength="500" style="height:90px" placeholder="Ghi chú"><%= form.note || '' %></textarea>
+              <label for="note">Ghi chú (dị ứng, số hiệu chuyến bay...)</label>
+            </div>
+            <div class="alert alert-secondary py-2"><strong>Tạm tính:</strong> <span id="svcTotal">-</span></div>
+            <button class="btn btn-primary w-100 py-3" type="submit">Gửi yêu cầu dịch vụ</button>
+          </form>
+          <script>
+          (function () {
+            var price = <%= service.price %>, q = document.getElementById('quantity'), out = document.getElementById('svcTotal');
+            var sel = document.getElementById('bookingId'), d = document.getElementById('serviceDate');
+            function total() { var n = parseInt(q.value, 10) || 0; out.textContent = price === 0 ? 'Miễn phí' : (price * n).toLocaleString('vi-VN') + 'đ'; }
+            function range() {
+              var o = sel.options[sel.selectedIndex], today = new Date().toISOString().slice(0, 10);
+              d.min = o.dataset.in > today ? o.dataset.in : today; d.max = o.dataset.out;
+              if (!d.value || d.value < d.min || d.value > d.max) d.value = d.min;
+            }
+            q.addEventListener('input', total); sel.addEventListener('change', range); total(); range();
+          })();
+          </script>
+          <% } %>
+        </div>
+        <% if (related.length) { %>
+        <h5 class="mt-4">Dịch vụ cùng nhóm</h5>
+        <ul class="list-group">
+          <% related.forEach(function (r) { %>
+          <li class="list-group-item d-flex justify-content-between"><a href="/service/<%= r.id %>"><%= r.name %></a><span class="text-primary"><%= r.price === 0 ? 'Miễn phí' : r.price.toLocaleString('vi-VN') + 'đ' %></span></li>
+          <% }) %>
+        </ul>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

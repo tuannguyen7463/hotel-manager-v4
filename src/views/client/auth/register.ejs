@@ -1,0 +1,47 @@
+<%
+  // Lỗi có dạng "Nội dung (tên ô)": tách ra để hiện ngay dưới ô bị sai
+  const _by = {}, _other = [];
+  errors.forEach(function (e) {
+    const m = String(e).match(/^(.*) \((fullName|email|password|confirmPassword)\)$/);
+    if (m) (_by[m[2]] = _by[m[2]] || []).push(m[1]); else _other.push(e);
+  });
+  const _bad = function (k) { return _by[k] ? 'aria-invalid="true" aria-describedby="e-' + k + '"' : ''; };
+%>
+<%- include('_start', { title: 'Đăng ký', heading: 'Tạo tài khoản', lead: 'Chỉ mất chưa tới một phút.' }); -%>
+<% if (errors.length) { %>
+          <div class="alert alert-danger" role="alert"><%= _other.length ? _other.join('. ') : 'Chưa tạo được tài khoản. Bạn xem lại các ô được đánh dấu bên dưới.' %></div>
+<% } %>
+          <form method="POST" action="/register">
+            <div class="fd">
+              <label for="floatingFullName">Họ và tên</label>
+              <input id="floatingFullName" name="fullName" type="text" autocomplete="name" maxlength="255" value="<%= oldData.fullName %>" placeholder="Nguyễn Văn A" required <%- _bad('fullName') %> />
+              <% if (_by.fullName) { %><p class="er" id="e-fullName"><%= _by.fullName.join('. ') %></p><% } %>
+            </div>
+            <div class="fd">
+              <label for="floatingEmail">Email</label>
+              <input id="floatingEmail" name="email" type="email" autocomplete="username" inputmode="email" value="<%= oldData.email %>" placeholder="ten@email.com" required <%- _bad('email') %> />
+              <% if (_by.email) { %><p class="er" id="e-email"><%= _by.email.join('. ') %></p><% } %>
+            </div>
+            <div class="fd">
+              <label for="floatingPassword">Mật khẩu</label>
+              <div class="pw">
+                <input id="floatingPassword" name="password" type="password" autocomplete="new-password" maxlength="72" required <%- _bad('password') %> />
+                <button type="button" class="pw-eye" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+              </div>
+              <% if (_by.password) { %><p class="er" id="e-password"><%= _by.password.join('. ') %></p><% } %>
+              <ul class="rule" id="pwRules">
+                <li data-re="^.{8,}$">Từ 8 ký tự</li>
+                <li data-re="[A-Z]">1 chữ hoa</li>
+                <li data-re="[a-z]">1 chữ thường</li>
+                <li data-re="[0-9]">1 chữ số</li>
+              </ul>
+            </div>
+            <div class="fd">
+              <label for="floatingConfirmPassword">Nhập lại mật khẩu</label>
+              <input id="floatingConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" maxlength="72" required <%- _bad('confirmPassword') %> />
+              <p class="er" id="e-confirmPassword" <%= _by.confirmPassword ? '' : 'hidden' %>><%= _by.confirmPassword ? _by.confirmPassword.join('. ') : 'Mật khẩu nhập lại chưa khớp' %></p>
+            </div>
+            <button class="au-go" data-busy="Đang tạo tài khoản…">Tạo tài khoản</button>
+          </form>
+          <p class="au-alt">Đã có tài khoản? <a href="/login">Đăng nhập</a></p>
+<%- include('_end'); -%>

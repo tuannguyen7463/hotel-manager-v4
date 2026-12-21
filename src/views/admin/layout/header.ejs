@@ -1,0 +1,78 @@
+<!-- Toastr CSS -->
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+/>
+<%
+  const _adm = (typeof user !== 'undefined' && user) ? user : {};
+  const _admName = _adm.fullName || _adm.username || 'Quản trị viên';
+  const _admAvatar = _adm.avatar ? '/images/avatar/' + _adm.avatar : null;
+%>
+<link href="/admin/css/mobile.css" rel="stylesheet" />
+<link href="/shared/mobile-table.css" rel="stylesheet" />
+<nav class="sb-topnav navbar navbar-expand navbar-dark">
+  <!-- Brand -->
+  <a class="navbar-brand ps-3 brand" href="/admin" aria-label="Hotelier, trang quản trị"><img src="/shared/brand/mark.svg" alt="" /><span class="brand-name">Hotelier<small>Quản trị khách sạn</small></span></a>
+
+  <!-- Sidebar Toggle-->
+  <button
+    class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0"
+    id="sidebarToggle"
+    href="#!"
+    aria-label="Thu gọn menu"
+  >
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Lời chào -->
+  <div class="d-none d-md-inline-block ms-auto me-3 lx-welcome">
+    Xin chào, <strong><%= _admName %></strong>
+    <span class="lx-role-badge"><%= (typeof viewerRole !== 'undefined' && viewerRole === 'RECEPTIONIST') ? 'Lễ tân' : 'Admin' %></span>
+  </div>
+
+  <!-- Menu tài khoản -->
+  <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+    <li class="nav-item dropdown">
+      <a
+        class="nav-link dropdown-toggle d-flex align-items-center"
+        id="navbarDropdown"
+        href="#"
+        role="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+      >
+        <% if (_admAvatar) { %>
+        <img class="lx-avatar" src="<%= _admAvatar %>" alt="avatar" />
+        <% } else { %>
+        <span class="lx-avatar d-inline-flex align-items-center justify-content-center text-white">
+          <i class="fas fa-user"></i>
+        </span>
+        <% } %>
+      </a>
+      <ul
+        class="dropdown-menu dropdown-menu-end"
+        aria-labelledby="navbarDropdown"
+      >
+        <li class="dropdown-header"><%= _adm.username || '' %></li>
+        <li>
+          <a class="dropdown-item" href="/" target="_blank">
+            <i class="fas fa-hotel fa-fw me-2"></i>Xem trang khách sạn
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item" href="/profile#doi-mat-khau">
+            <i class="fas fa-key fa-fw me-2"></i>Tài khoản và đổi mật khẩu
+          </a>
+        </li>
+        <li><hr class="dropdown-divider" /></li>
+        <li>
+          <form method="post" action="/logout">
+            <button class="dropdown-item text-danger">
+              <i class="fas fa-right-from-bracket fa-fw me-2"></i>Đăng xuất
+            </button>
+          </form>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</nav>

@@ -1,0 +1,166 @@
+<%- include('../layout/header'); -%>
+<%
+  const _img = (r) => r.image ? '/images/product/' + r.image : '/client/img/room-1.jpg';
+  const _q = (typeof rawQuery !== 'undefined') ? rawQuery : {};
+  const _amen = filters.amenity || [];
+  const _isMember = (typeof user !== 'undefined' && user);
+  const _dateQs = filters.checkIn && filters.checkOut ? ('?checkIn=' + filters.checkIn + '&checkOut=' + filters.checkOut) : '';
+%>
+<div class="container-fluid page-header mb-5 p-0" style="background-image: url(/client/img/carousel-1.jpg)">
+  <div class="container-fluid page-header-inner py-5">
+    <div class="container text-center pb-5">
+      <h1 class="display-3 text-white mb-3 animated slideInDown">Phòng</h1>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb justify-content-center text-uppercase">
+          <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+          <li class="breadcrumb-item text-white active" aria-current="page">Phòng</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<div class="container-xxl py-5" style="margin-bottom: 120px">
+  <div class="container">
+    <% if (typeof success_msg !== 'undefined' && success_msg.length) { %><div class="alert alert-success" data-flash="success"><%= success_msg[0] %></div><% } %>
+    <% if (typeof error_msg !== 'undefined' && error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+    <div class="row g-4">
+      <!-- Bộ lọc -->
+      <aside class="col-lg-3">
+        <form method="get" action="/rooms" class="bg-light rounded p-3 shadow-sm" id="filterForm">
+          <h5 class="mb-3 d-none d-lg-block"><i class="fa fa-filter text-primary me-2"></i>Bộ lọc</h5>
+          <% const _nFilter = ['q', 'checkIn', 'type', 'guests', 'minPrice', 'maxPrice'].filter(function (k) { return filters[k]; }).length + _amen.length; %>
+          <button class="btn btn-outline-primary w-100 d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filterBody" aria-controls="filterBody" aria-expanded="<%= dateError ? 'true' : 'false' %>">
+            <i class="fa fa-filter me-2"></i>Bộ lọc<%= _nFilter ? ' (' + _nFilter + ')' : '' %>
+          </button>
+          <div class="collapse d-lg-block <%= dateError ? 'show' : '' %>" id="filterBody">
+          <div class="pt-3 d-lg-none"></div>
+          <div class="mb-3">
+            <label class="form-label" for="q">Từ khóa</label>
+            <input class="form-control" id="q" name="q" maxlength="100" placeholder="Tên phòng, mô tả..." value="<%= filters.q || '' %>">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="fCheckIn">Ngày nhận</label>
+            <input type="date" class="form-control <%= dateError ? 'is-invalid' : '' %>" id="fCheckIn" name="checkIn" value="<%= filters.checkIn || _q.checkIn || '' %>">
+            <label class="form-label mt-2" for="fCheckOut">Ngày trả</label>
+            <input type="date" class="form-control <%= dateError ? 'is-invalid' : '' %>" id="fCheckOut" name="checkOut" value="<%= filters.checkOut || _q.checkOut || '' %>">
+            <% if (dateError) { %><div class="invalid-feedback d-block"><%= dateError %></div><% } %>
+            <div class="form-text">Chọn ngày để chỉ hiện phòng còn trống.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="fType">Loại phòng</label>
+            <select class="form-select" id="fType" name="type">
+              <option value="">Tất cả</option>
+              <% options.types.forEach(function (t) { %><option value="<%= t %>" <%= filters.type === t ? 'selected' : '' %>><%= t %></option><% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="fGuests">Số khách</label>
+            <select class="form-select" id="fGuests" name="guests">
+              <option value="">Bất kỳ</option>
+              <% for (let i = 1; i <= 6; i++) { %><option value="<%= i %>" <%= filters.guests === i ? 'selected' : '' %>>Từ <%= i %> người</option><% } %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Giá mỗi đêm (đ)</label>
+            <div class="d-flex gap-2">
+              <input type="number" min="0" step="50000" class="form-control" name="minPrice" aria-label="Giá thấp nhất" placeholder="<%= options.minPrice %>" value="<%= filters.minPrice ?? '' %>">
+              <input type="number" min="0" step="50000" class="form-control" name="maxPrice" aria-label="Giá cao nhất" placeholder="<%= options.maxPrice %>" value="<%= filters.maxPrice ?? '' %>">
+            </div>
+          </div>
+          <% if (options.amenities.length) { %>
+          <div class="mb-3">
+            <div class="form-label">Tiện ích</div>
+            <% options.amenities.forEach(function (a, i) { %>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="amenity" value="<%= a %>" id="am<%= i %>" <%= _amen.includes(a) ? 'checked' : '' %>>
+              <label class="form-check-label" for="am<%= i %>"><%= a %></label>
+            </div>
+            <% }) %>
+          </div>
+          <% } %>
+          <input type="hidden" name="sort" value="<%= filters.sort %>">
+          <button class="btn btn-primary w-100" type="submit">Áp dụng</button>
+          <a class="btn btn-link w-100 mt-1" href="/rooms">Xóa bộ lọc</a>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Kết quả -->
+      <section class="col-lg-9">
+        <% const _house = 'Nhà nguyên căn'; %>
+        <div class="d-flex flex-wrap gap-2 mb-3 stay-kind" role="group" aria-label="Kiểu lưu trú">
+          <a class="btn btn-sm <%= filters.type !== _house ? 'btn-primary' : 'btn-outline-primary' %>" href="/rooms"><i class="fa fa-bed me-1"></i>Tất cả phòng</a>
+          <a class="btn btn-sm <%= filters.type === _house ? 'btn-primary' : 'btn-outline-primary' %>" href="/rooms?type=<%= encodeURIComponent(_house) %>"><i class="fa fa-home me-1"></i>Nhà nguyên căn</a>
+        </div>
+        <% if (filters.type === _house) { %><div class="alert alert-light border small mb-3"><i class="fa fa-home me-1 text-primary"></i>Thuê trọn căn: cả nhà chỉ dành cho đoàn của bạn, có bếp riêng và chỗ cho cả gia đình. Đặt như đặt phòng bình thường.</div><% } %>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div><strong><%= total %></strong> phòng phù hợp</div>
+          <form method="get" action="/rooms" class="d-flex align-items-center gap-2">
+            <% Object.entries(_q).forEach(function ([k, v]) { if (k === 'sort' || k === 'page') return; (Array.isArray(v) ? v : [v]).forEach(function (x) { %>
+            <input type="hidden" name="<%= k %>" value="<%= x %>">
+            <% }) }) %>
+            <label for="sortSel" class="text-nowrap">Sắp xếp:</label>
+            <select id="sortSel" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+              <% Object.entries(sorts).forEach(function ([k, label]) { %><option value="<%= k %>" <%= filters.sort === k ? 'selected' : '' %>><%= label %></option><% }) %>
+            </select>
+          </form>
+        </div>
+
+        <% if (rooms.length === 0) { %>
+        <div class="alert alert-warning">Không có phòng nào phù hợp. Hãy thử nới rộng bộ lọc.</div>
+        <% } %>
+        <div class="row g-4">
+          <% rooms.forEach(function (r) { %>
+          <div class="col-xl-4 col-md-6">
+            <div class="room-item shadow rounded overflow-hidden h-100 d-flex flex-column">
+              <div class="position-relative">
+                <a href="/rooms/<%= r.id %><%= _dateQs %>"><img class="img-fluid w-100" style="height:200px;object-fit:cover" src="<%= _img(r) %>" alt="Ảnh <%= r.name %>" /></a>
+                <small class="position-absolute start-0 top-100 translate-middle-y bg-primary text-white rounded py-1 px-3 ms-4"><%= r.price.toLocaleString('vi-VN') %>đ/đêm</small>
+                <% if (_isMember) { %>
+                <form method="post" action="/wishlist/<%= r.id %>" class="position-absolute top-0 end-0 m-2">
+                  <input type="hidden" name="back" value="/rooms<%= baseQuery ? '?' + baseQuery : '' %>">
+                  <button class="btn btn-light btn-sm rounded-circle" type="submit" aria-label="<%= wishlist.has(r.id) ? 'Bỏ yêu thích' : 'Thêm vào yêu thích' %>" title="<%= wishlist.has(r.id) ? 'Bỏ yêu thích' : 'Thêm vào yêu thích' %>">
+                    <i class="<%= wishlist.has(r.id) ? 'fas text-danger' : 'far' %> fa-heart"></i>
+                  </button>
+                </form>
+                <% } %>
+              </div>
+              <div class="p-4 mt-2 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between mb-2">
+                  <h5 class="mb-0"><a class="text-dark" href="/rooms/<%= r.id %><%= _dateQs %>"><%= r.name %></a></h5>
+                  <span class="badge bg-secondary align-self-start"><%= r.type %></span>
+                </div>
+                <div class="mb-2">
+                  <%- include('_stars', { value: r.rating.avg }) %>
+                  <small class="text-muted ms-1"><%= r.rating.count ? (r.rating.avg + ' (' + r.rating.count + ' đánh giá)') : 'Chưa có đánh giá' %></small>
+                </div>
+                <div class="d-flex flex-wrap mb-2 small">
+                  <span class="me-3"><i class="fa fa-user text-primary me-1"></i><%= r.capacity %> người</span>
+                  <% r.amenityList.slice(0, 3).forEach(function (a) { %><span class="me-3"><i class="fa fa-check text-primary me-1"></i><%= a %></span><% }) %>
+                </div>
+                <p class="text-body mb-3 small flex-grow-1"><%= (r.description || '').slice(0, 90) %><%= (r.description || '').length > 90 ? '…' : '' %></p>
+                <div class="d-flex justify-content-between">
+                  <a class="btn btn-sm btn-primary rounded py-2 px-3" href="/rooms/<%= r.id %><%= _dateQs %>">Chi tiết</a>
+                  <a class="btn btn-sm btn-dark rounded py-2 px-3" href="/booking?roomType=<%= encodeURIComponent(r.type) %>&roomId=<%= r.id %><%= filters.checkIn ? '&checkInDate=' + filters.checkIn + '&checkOutDate=' + filters.checkOut : '' %><%= filters.guests ? '&guests=' + filters.guests : '' %>">Đặt ngay</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+
+        <% if (totalPages > 1) { %>
+        <nav class="mt-4" aria-label="Phân trang">
+          <ul class="pagination justify-content-center">
+            <% for (let p = 1; p <= totalPages; p++) { %>
+            <li class="page-item <%= p === page ? 'active' : '' %>"><a class="page-link" href="/rooms?<%= baseQuery ? baseQuery + '&' : '' %>page=<%= p %>"><%= p %></a></li>
+            <% } %>
+          </ul>
+        </nav>
+        <% } %>
+      </section>
+    </div>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

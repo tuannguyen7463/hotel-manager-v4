@@ -1,0 +1,26 @@
+<%- include('_start', { title: 'Đăng nhập', heading: 'Chào mừng trở lại', lead: 'Đăng nhập để đặt phòng và xem đơn của bạn.' }); -%>
+<% messages.forEach(function (error) { %>
+          <div class="alert alert-danger" role="alert"><%= error %></div>
+<% }) %>
+<% if (!messages.length && typeof success_msg !== 'undefined' && success_msg.length) { %>
+          <div class="alert alert-success" role="status"><%= success_msg[0] %></div>
+<% } else if (!messages.length && typeof info_msg !== 'undefined' && info_msg.length) { %>
+          <div class="alert alert-info" role="status"><%= info_msg[0] %></div>
+<% } %>
+          <form method="post" action="/login">
+            <div class="fd">
+              <label for="floatingEmail">Email</label>
+              <input id="floatingEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="ten@email.com" required autofocus />
+            </div>
+            <div class="fd">
+              <label for="floatingPassword">Mật khẩu</label>
+              <div class="pw">
+                <input id="floatingPassword" name="password" type="password" autocomplete="current-password" required />
+                <button type="button" class="pw-eye" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+              </div>
+              <p class="caps" hidden>Phím Caps Lock đang bật.</p>
+            </div>
+            <button class="au-go" data-busy="Đang đăng nhập…">Đăng nhập</button>
+          </form>
+          <p class="au-alt">Chưa có tài khoản? <a href="/register">Đăng ký</a></p>
+<%- include('_end'); -%>

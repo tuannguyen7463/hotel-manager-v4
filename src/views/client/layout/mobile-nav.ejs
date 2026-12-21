@@ -1,0 +1,21 @@
+<%
+  // Thanh điều hướng dưới cùng, chỉ hiện trên điện thoại (xem public/client/css/mobile.css)
+  const _mnUser = (typeof user !== 'undefined' && user) ? user : null;
+  const _mnPath = (typeof currentPath !== 'undefined' && currentPath) ? currentPath : '';
+  const _mnItems = [
+    { href: '/', icon: 'fa-home', label: 'Trang chủ', on: _mnPath === '/' },
+    { href: '/rooms', icon: 'fa-bed', label: 'Phòng', on: _mnPath.startsWith('/rooms') },
+    { href: _mnUser ? '/booking' : '/login', icon: 'fa-calendar-check', label: 'Đặt phòng', on: _mnPath.startsWith('/booking') },
+    { assistant: true, icon: 'fa-comments', label: 'Tư vấn' }, // mở trợ lý; trên điện thoại thay cho nút nổi để không che nội dung
+    { href: '/service', icon: 'fa-concierge-bell', label: 'Dịch vụ', on: _mnPath.startsWith('/service') },
+    _mnUser
+      ? { href: '/profile', icon: 'fa-user', label: 'Tài khoản', on: ['/profile', '/my-bookings', '/my-services', '/wishlist', '/incidents'].includes(_mnPath) }
+      : { href: '/login', icon: 'fa-user', label: 'Đăng nhập', on: false },
+  ];
+%>
+<nav class="mobile-nav" aria-label="Điều hướng nhanh">
+  <% _mnItems.forEach(function (it) { %>
+  <% if (it.assistant) { %><button type="button" class="mn-as" data-as-open aria-controls="asPanel"><i class="fa <%= it.icon %>" aria-hidden="true"></i><span><%= it.label %></span></button><% return; } %>
+  <a href="<%= it.href %>" class="<%= it.on ? 'active' : '' %>" <%- it.on ? 'aria-current="page"' : '' %>><i class="fa <%= it.icon %>" aria-hidden="true"></i><span><%= it.label %></span></a>
+  <% }) %>
+</nav>

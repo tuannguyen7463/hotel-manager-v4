@@ -1,0 +1,248 @@
+<%
+  // ===== Trạng thái đăng nhập: HỘI VIÊN (đã có tài khoản) hay KHÁCH VÃNG LAI =====
+  const _u = (typeof user !== 'undefined' && user) ? user : null;
+  const _isMember = !!_u;
+  const _isAdminUser = !!(_u && _u.role && (_u.role.name === 'ADMIN' || _u.role.name === 'RECEPTIONIST'));
+  const _displayName = _u ? (_u.fullName || _u.username || 'Quý khách') : '';
+  const _firstName = _displayName.trim().split(/\s+/).slice(-1)[0] || _displayName;
+  const _initial = (_firstName.trim().charAt(0) || 'H').toUpperCase(); // chữ cái đầu của TÊN (khớp với tên hiển thị)
+  const _avatarSrc = (_u && _u.avatar) ? '/images/avatar/' + _u.avatar : null;
+  const _tier = _isAdminUser ? (_u.role.name === 'RECEPTIONIST' ? 'Lễ tân' : 'Quản trị viên') : 'Hội viên';
+  // Tên trang trên tab trình duyệt
+  const _path = (typeof currentPath !== 'undefined' && currentPath) ? currentPath : '/';
+  const _titles = [['/rooms', 'Phòng'], ['/service', 'Tiện ích và dịch vụ'], ['/team', 'Đội ngũ'], ['/contact', 'Liên hệ'], ['/booking', 'Đặt phòng'], ['/my-bookings', 'Lịch sử đặt phòng'], ['/my-services', 'Dịch vụ của tôi'], ['/wishlist', 'Phòng yêu thích'], ['/profile', 'Tài khoản'], ['/incidents', 'Báo sự cố'], ['/payment', 'Thanh toán'], ['/room-guide', 'Hướng dẫn sử dụng phòng'], ['/privacy', 'Chính sách bảo mật'], ['/terms', 'Điều khoản'], ['/faq', 'Hỗ trợ'], ['/cookies', 'Cookies']];
+  const _hit = _titles.find(function (t) { return _path.startsWith(t[0]); });
+  const _nav = function (p) { return (p === '/' ? _path === '/' : _path.startsWith(p)) ? 'active" aria-current="page' : ''; };
+%>
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title><%= _hit ? _hit[1] + ' - Hotelier' : 'Hotelier - Đặt phòng khách sạn' %></title>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
+    <meta content="Đặt phòng khách sạn Hotelier trực tuyến: xem phòng trống, thanh toán, đặt kèm dịch vụ." name="description" />
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <link href="/client/lib/animate/animate.min.css" rel="stylesheet" />
+    <link
+      href="/client/lib/owlcarousel/assets/owl.carousel.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="/client/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css"
+      rel="stylesheet"
+    />
+
+    <link href="/client/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/client/css/style.css" rel="stylesheet" />
+    <link href="/client/css/member.css" rel="stylesheet" />
+    <link href="/client/css/theme.css" rel="stylesheet" />
+    <link href="/client/css/mobile.css" rel="stylesheet" />
+    <link href="/shared/mobile-table.css" rel="stylesheet" />
+    <link href="/client/css/assistant.css" rel="stylesheet" />
+
+    <style>
+      @media (min-width: 992px) {
+        .dropdown:hover .dropdown-menu {
+          display: block;
+          margin-top: 0;
+        }
+        .navbar-nav.justify-content-around {
+          flex-grow: 1;
+        }
+      }
+    </style>
+    <%- include('../../partials/brand-head'); -%>
+    <%- include('../../partials/season-head'); -%>
+  </head>
+
+  <body>
+    <%- include('../../partials/season-bar'); -%>
+    <div class="container-xxl bg-white p-0 site-header">
+      <!-- Spinner Start -->
+      <div
+        id="spinner"
+        class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center"
+      >
+        <img class="sp-logo" src="/shared/brand/logo.svg" alt="Đang tải" width="84" height="84" />
+      </div>
+      <!-- Spinner End -->
+
+      <!-- Header Start -->
+      <div class="container-fluid bg-dark px-0">
+        <div class="row gx-0">
+          <div class="col-lg-3 bg-dark d-none d-lg-block">
+            <a href="/" class="brand brand-lg" aria-label="Hotelier, về trang chủ"><img src="/shared/brand/mark.svg" alt="" /><span class="brand-name">Hotelier</span></a>
+          </div>
+
+          <div class="col-lg-9">
+            <!-- ===== Top bar ===== -->
+            <% if (_isMember) { %>
+            <!-- HỘI VIÊN -->
+            <div class="row gx-0 topbar-member d-none d-lg-flex">
+              <div class="col-lg-5 px-5 text-start">
+                <div class="h-100 d-inline-flex align-items-center py-2 me-3">
+                  <i class="fa fa-user-circle text-primary me-2"></i>
+                  <p class="mb-0">Xin chào, <strong><%= _displayName %></strong></p>
+                </div>
+                <div class="h-100 d-inline-flex align-items-center py-2">
+                  <span class="member-chip"><i class="fa fa-crown"></i><%= _tier %></span>
+                </div>
+              </div>
+              <div class="col-lg-7 px-5 text-end topbar-links">
+                <div class="d-inline-flex align-items-center py-2 text-nowrap">
+                  <a href="/booking"><i class="fa fa-calendar-check"></i>Đặt phòng</a>
+                  <a href="/my-bookings"><i class="fa fa-history"></i>Lịch sử</a>
+                  <a href="/wishlist"><i class="fa fa-heart"></i>Yêu thích</a>
+                  <a href="/my-services"><i class="fa fa-concierge-bell"></i>Dịch vụ</a>
+                  <a href="/profile"><i class="fa fa-user-cog"></i>Tài khoản</a>
+                </div>
+              </div>
+            </div>
+            <% } else { %>
+            <!-- KHÁCH VÃNG LAI -->
+            <div class="row gx-0 topbar-guest d-none d-lg-flex">
+              <div class="col-lg-7 px-5 text-start">
+                <div class="h-100 d-inline-flex align-items-center py-2 guest-hint">
+                  <i class="fa fa-concierge-bell text-primary me-2"></i>
+                  <p class="mb-0 text-nowrap">
+                    <a href="/login">Đăng nhập</a> hoặc
+                    <a href="/register">đăng ký</a> để đặt phòng
+                  </p>
+                </div>
+              </div>
+              <div class="col-lg-5 px-5 text-end">
+                <div class="d-inline-flex align-items-center py-2">
+                  <a class="me-3" href=""><i class="fab fa-facebook-f"></i></a>
+                  <a class="me-3" href=""><i class="fab fa-twitter"></i></a>
+                  <a class="me-3" href=""><i class="fab fa-linkedin-in"></i></a>
+                  <a class="me-3" href=""><i class="fab fa-instagram"></i></a>
+                  <a class="" href=""><i class="fab fa-youtube"></i></a>
+                </div>
+              </div>
+            </div>
+            <% } %>
+
+            <!-- ===== Navbar ===== -->
+            <nav class="navbar navbar-expand-lg bg-dark navbar-dark p-3 px-lg-5">
+              <a href="/" class="brand d-lg-none" aria-label="Hotelier, về trang chủ"><img src="/shared/brand/mark.svg" alt="" /><span class="brand-name">Hotelier</span></a>
+              <button
+                type="button"
+                class="navbar-toggler"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarCollapse"
+                aria-controls="navbarCollapse"
+                aria-expanded="false"
+                aria-label="Mở menu"
+              >
+                <span class="navbar-toggler-icon"></span>
+              </button>
+
+              <div
+                class="collapse navbar-collapse justify-content-between"
+                id="navbarCollapse"
+              >
+                <div class="navbar-nav py-0 justify-content-around">
+                  <a href="/" class="nav-item nav-link <%- _nav('/') %>">Trang chủ</a>
+                  <a href="/team" class="nav-item nav-link <%- _nav('/team') %>">Về chúng tôi</a>
+                  <a href="/service" class="nav-item nav-link <%- _nav('/service') %>">Dịch vụ</a>
+                  <a href="/contact" class="nav-item nav-link <%- _nav('/contact') %>">Liên hệ</a>
+                  <a href="/rooms" class="nav-item nav-link <%- _nav('/rooms') %>">Phòng</a>
+                  <% if (!_isMember) { %>
+                  <a href="/login" class="nav-item nav-link nav-link-locked">Đặt phòng<i class="fa fa-lock"></i></a>
+                  <% } %>
+                </div>
+
+                <div class="my-auto d-flex align-items-center gap-3 flex-wrap">
+                  <% if (_isMember) { %>
+                  <!-- HỘI VIÊN: nút đặt phòng nổi bật + chip tài khoản -->
+                  <a href="/booking" class="btn-book-nav">
+                    <i class="fa fa-calendar-check"></i>Đặt phòng
+                  </a>
+
+                  <div class="dropdown">
+                    <a
+                      href="#"
+                      class="account-chip text-decoration-none"
+                      role="button"
+                      id="dropdownMenuLink"
+                      data-bs-toggle="dropdown"
+                      aria-expanded="false"
+                    >
+                      <% if (_avatarSrc) { %>
+                      <img class="avatar-sm" src="<%= _avatarSrc %>" alt="avatar" />
+                      <% } else { %>
+                      <span class="avatar-initial"><%= _initial %></span>
+                      <% } %>
+                      <span>
+                        <span class="acc-name d-block"><%= _firstName %></span>
+                        <span class="acc-tier"><%= _tier %></span>
+                      </span>
+                      <i class="fa fa-chevron-down small"></i>
+                    </a>
+                    <ul
+                      class="dropdown-menu dropdown-menu-end member-menu"
+                      aria-labelledby="dropdownMenuLink"
+                    >
+                      <li class="mm-head">
+                        <% if (_avatarSrc) { %>
+                        <img src="<%= _avatarSrc %>" alt="avatar" />
+                        <% } else { %>
+                        <span class="avatar-initial"><%= _initial %></span>
+                        <% } %>
+                        <div class="mm-name"><%= _displayName %></div>
+                        <div class="mm-mail"><%= _u.username %></div>
+                      </li>
+                      <li><a class="dropdown-item" href="/booking"><i class="fa fa-calendar-check"></i>Đặt phòng mới</a></li>
+                      <li><a class="dropdown-item" href="/my-bookings"><i class="fa fa-history"></i>Lịch sử đặt phòng</a></li>
+                      <% if (typeof activeStay !== 'undefined' && activeStay) { %>
+                      <li><a class="dropdown-item" href="/incidents"><i class="fa fa-tools"></i>Báo sự cố phòng</a></li>
+                      <% } %>
+                      <li><a class="dropdown-item" href="/wishlist"><i class="fa fa-heart"></i>Phòng yêu thích</a></li>
+                      <li><a class="dropdown-item" href="/my-services"><i class="fa fa-concierge-bell"></i>Dịch vụ của tôi</a></li>
+                      <li><a class="dropdown-item" href="/profile"><i class="fa fa-user-cog"></i>Quản lý tài khoản</a></li>
+                      <% if (_isAdminUser) { %>
+                      <li><a class="dropdown-item" href="/admin"><i class="fa fa-crown"></i>Trang quản trị</a></li>
+                      <% } %>
+                      <li><hr class="dropdown-divider" /></li>
+                      <li>
+                        <form method="post" action="/logout" class="m-0">
+                          <button class="dropdown-item text-danger" type="submit">
+                            <i class="fa fa-sign-out-alt"></i>Đăng xuất
+                          </button>
+                        </form>
+                      </li>
+                    </ul>
+                  </div>
+                  <% } else { %>
+                  <!-- KHÁCH VÃNG LAI: đăng nhập / đăng ký -->
+                  <a href="/login" class="btn-login-nav text-decoration-none">Đăng nhập</a>
+                  <a href="/register" class="btn-book-nav" style="animation:none;">
+                    <i class="fa fa-user-plus"></i>Đăng ký
+                  </a>
+                  <% } %>
+                </div>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <!-- Header End -->
+    </div>
+    <!-- Nội dung trang được chèn tiếp theo bởi các view -->

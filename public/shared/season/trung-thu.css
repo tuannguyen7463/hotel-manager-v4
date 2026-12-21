@@ -1,0 +1,7 @@
+/* Trung Thu: tím đêm trăng, cam đèn lồng */
+:root { --ss-main: #5b3fc4; --ss-dark: #2a1f6e; --ss-accent: #ffc24a; --ss-ink: #2a1f6e; --ss-nav: #ffc24a;
+  --ss-mark: url("/shared/season/trung-thu-mark.svg");
+  --ss-garland: radial-gradient(circle at 50% 9px, #ff8a3d 0 4px, transparent 5px) 0 0 / 72px 14px repeat-x, radial-gradient(circle at 50% 9px, #ffd36b 0 4px, transparent 5px) 24px 0 / 72px 14px repeat-x, radial-gradient(circle at 50% 9px, #ff5d7a 0 4px, transparent 5px) 48px 0 / 72px 14px repeat-x;
+  --ss-footer: repeating-linear-gradient(90deg, #5b3fc4 0 18px, #ffc24a 18px 24px);
+  --ss-bg: #e9e4ff; }
+.bg-light { background: rgba(255, 255, 255, .6) !important; }

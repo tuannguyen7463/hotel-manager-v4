@@ -1,0 +1,36 @@
+<%- include('../layout/header'); -%>
+<% const _badge = { PENDING: 'warning text-dark', CONFIRMED: 'primary', COMPLETED: 'success', CANCELLED: 'secondary' }; %>
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container">
+    <h1 class="mb-4">Dịch vụ <span class="text-primary">của tôi</span></h1>
+    <% if (typeof success_msg !== 'undefined' && success_msg.length) { %><div class="alert alert-success" data-flash="success"><%= success_msg[0] %></div><% } %>
+    <% if (typeof error_msg !== 'undefined' && error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+    <% if (orders.length === 0) { %>
+    <div class="alert alert-info">Bạn chưa đặt dịch vụ nào. <a href="/service" class="alert-link">Xem tiện ích & dịch vụ</a></div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light"><tr><th>#</th><th>Dịch vụ</th><th>Đơn phòng</th><th>Ngày, giờ</th><th class="text-end">Số lượng</th><th class="text-end">Thành tiền</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        <% orders.forEach(function (o) { %>
+          <tr>
+            <td><%= o.id %></td>
+            <td><%= o.service.name %><div class="small text-muted"><%= categoryLabel(o.service.category) %></div></td>
+            <td>#<%= o.booking.id %> <%= o.booking.Room ? '· ' + o.booking.Room.name : '' %></td>
+            <td><%= o.serviceDate ? new Date(o.serviceDate).toLocaleDateString('vi-VN', { timeZone: 'UTC' }) : '-' %> <%= o.serviceTime || '' %></td>
+            <td class="text-end"><%= o.quantity %> <%= o.service.unit %></td>
+            <td class="text-end"><%= o.totalPrice === 0 ? 'Miễn phí' : o.totalPrice.toLocaleString('vi-VN') + 'đ' %></td>
+            <td><span class="badge bg-<%= _badge[o.status] %>"><%= statusLabel[o.status] %></span></td>
+            <td><% if (o.status === 'PENDING') { %>
+              <form method="post" action="/my-services/<%= o.id %>/cancel" data-confirm="Hủy yêu cầu dịch vụ này?"><button class="btn btn-sm btn-outline-danger">Hủy</button></form>
+            <% } %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+    <a class="btn btn-primary" href="/service"><i class="fa fa-plus me-1"></i>Đặt thêm dịch vụ</a>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

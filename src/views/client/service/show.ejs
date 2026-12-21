@@ -1,0 +1,80 @@
+<%- include('../layout/header'); -%>
+<% const _price = (s) => s.price === 0 ? 'Miễn phí' : s.price.toLocaleString('vi-VN') + 'đ / ' + s.unit; %>
+<div class="container-fluid page-header mb-5 p-0" style="background-image: url(/client/img/carousel-1.jpg)">
+  <div class="container-fluid page-header-inner py-5">
+    <div class="container text-center pb-5">
+      <h1 class="display-3 text-white mb-3 animated slideInDown">Tiện ích & dịch vụ</h1>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb justify-content-center text-uppercase">
+          <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+          <li class="breadcrumb-item text-white active" aria-current="page">Tiện ích & dịch vụ</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container">
+    <% if (typeof success_msg !== 'undefined' && success_msg.length) { %><div class="alert alert-success" data-flash="success"><%= success_msg[0] %></div><% } %>
+    <% if (typeof error_msg !== 'undefined' && error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+
+    <!-- Tiện ích miễn phí -->
+    <div class="text-center">
+      <h6 class="section-title text-center text-primary text-uppercase">Tiện ích khách sạn</h6>
+      <h1 class="mb-4">Miễn phí cho <span class="text-primary text-uppercase">khách lưu trú</span></h1>
+    </div>
+    <div class="row g-3 mb-5">
+      <% amenities.forEach(function (a) { %>
+      <div class="col-6 col-md-3">
+        <div class="border rounded p-3 h-100 d-flex align-items-center">
+          <i class="fa <%= a.icon %> fa-lg text-primary me-3"></i><span><%= a.label %></span>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <!-- Dịch vụ theo nhóm -->
+    <div class="text-center">
+      <h6 class="section-title text-center text-primary text-uppercase">Dịch vụ của chúng tôi</h6>
+      <h1 class="mb-3">Khám phá <span class="text-primary text-uppercase">dịch vụ</span></h1>
+      <p class="text-muted mb-4">Đặt dịch vụ kèm đơn đặt phòng của bạn: chọn dịch vụ, ngày và giờ sử dụng trong thời gian lưu trú. Chi phí dịch vụ thanh toán khi trả phòng.</p>
+    </div>
+    <ul class="nav nav-pills justify-content-center flex-wrap gap-2 mb-4 m-pills">
+      <% catalog.forEach(function (c) { %>
+      <li class="nav-item"><a class="nav-link border" href="#<%= c.key.toLowerCase() %>"><i class="fa <%= c.icon %> me-1"></i><%= c.label %></a></li>
+      <% }) %>
+    </ul>
+
+    <% catalog.forEach(function (c) { %>
+    <section id="<%= c.key.toLowerCase() %>" class="mb-5" style="scroll-margin-top: 100px">
+      <div class="rounded overflow-hidden mb-3 position-relative" style="height:160px;background:<%= c.image ? 'url(/images/service/' + c.image + ') center/cover' : 'linear-gradient(135deg,#0f172b,#1e3a5f)' %>">
+        <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center px-4" style="background:rgba(15,23,43,.55)">
+          <div class="text-white">
+            <h3 class="text-white mb-1"><i class="fa <%= c.icon %> text-primary me-2"></i><%= c.label %></h3>
+            <p class="mb-0"><%= c.desc %></p>
+          </div>
+        </div>
+      </div>
+      <div class="row g-4">
+        <% c.services.forEach(function (s) { %>
+        <div class="col-lg-4 col-md-6">
+          <div class="card h-100 shadow-sm">
+            <% if (s.image) { %><img class="card-img-top" style="height:160px;object-fit:cover" src="/images/service/<%= s.image %>" alt="<%= s.name %>"><% } %>
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title mb-1"><%= s.name %></h5>
+              <p class="text-primary fw-bold mb-1"><%= _price(s) %></p>
+              <% if (s.openHours) { %><p class="small text-muted mb-2"><i class="far fa-clock me-1"></i><%= s.openHours %></p><% } %>
+              <p class="mb-3"><%= s.shortDesc || '' %></p>
+              <a class="btn btn-primary btn-sm mt-auto align-self-start" href="/service/<%= s.id %>">Xem chi tiết & đặt</a>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </section>
+    <% }) %>
+    <% if (catalog.length === 0) { %><div class="alert alert-info">Hiện chưa có dịch vụ nào đang hoạt động.</div><% } %>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

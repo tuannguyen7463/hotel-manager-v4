@@ -1,0 +1,108 @@
+/* Giao diện điện thoại cho phần khách hàng. Máy tính không bị ảnh hưởng (chỉ áp dụng dưới 992px / 768px). */
+.mobile-nav { display: none; }
+
+/* ---------- Điện thoại + máy tính bảng: đầu trang dính, menu dễ bấm ---------- */
+@media (max-width: 991.98px) {
+  .site-header { position: sticky; top: 0; z-index: 1030; box-shadow: 0 2px 12px rgba(15, 23, 43, .25); }
+  .site-header .navbar { padding: 8px 16px !important; }
+  .site-header .brand img { width: 44px; height: 44px; } .site-header .brand-name { font-size: 1.35rem; }
+  .site-header .navbar-toggler { width: 48px; height: 44px; padding: 0; }
+  .site-header .navbar-collapse { max-height: calc(100vh - 64px); max-height: calc(100dvh - 64px); overflow-y: auto; }
+  .site-header .navbar-nav { margin: 8px 0; }
+  .navbar-dark .navbar-nav .nav-link { padding: 13px 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .site-header .navbar-collapse > .my-auto { padding: 8px 0 16px; }
+  .site-header .dropdown { width: 100%; }
+  .site-header .account-chip { width: 100%; }
+  .site-header .account-chip > .fa-chevron-down { margin-left: auto; }
+  .site-header .member-menu.dropdown-menu.show { position: static !important; transform: none !important; width: 100%; margin-top: 8px !important; }
+  .site-header .member-menu .dropdown-item { padding: 13px 20px; }
+}
+
+@media (max-width: 767.98px) {
+  /* Từ 16px trở lên thì iPhone không tự phóng to khi bấm vào ô nhập */
+  input, select, textarea { font-size: 16px !important; }
+  .form-control, .form-select { min-height: 46px; }
+  .btn-sm { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
+  h1, .h1 { font-size: 1.65rem; }
+
+  /* Vạch trang trí hai bên tiêu đề ngắn lại để không tràn màn hình nhỏ */
+  body { overflow-x: hidden; overflow-x: clip; }
+  .section-title::before, .section-title::after { width: 28px; }
+  .section-title::before { left: -36px; }
+  .section-title::after { right: -36px; }
+
+  /* Bớt khoảng trắng dành cho màn hình lớn */
+  .page-header { margin-bottom: 1rem !important; }
+  .page-header-inner { padding-top: 2rem !important; padding-bottom: 2rem !important; }
+  .page-header-inner .container { padding-bottom: 0 !important; }
+  .page-header .display-3 { font-size: 1.8rem; }
+  .page-header .breadcrumb { margin-bottom: 0; font-size: .85rem; }
+  .container-xxl.py-5 { padding-top: 1.75rem !important; padding-bottom: 1.75rem !important; }
+  .container-xxl[style*="margin-bottom"] { margin-bottom: 0 !important; }
+  div[style*="margin-bottom"]:empty { margin-bottom: 0 !important; }
+  .container-xxl h1.mb-5 { margin-bottom: 1.5rem !important; }
+
+  /* Trang chủ */
+  #header-carousel .display-3 { font-size: 1.9rem; }
+  #header-carousel .carousel-caption .btn { display: block; max-width: 280px; margin: 0 auto 12px !important; padding: 12px 16px; }
+  .booking { padding-bottom: 1rem !important; margin-top: -56px !important; }
+  #header-carousel .carousel-item { height: 470px; min-height: 0; }
+  .carousel-caption { padding-bottom: 60px; }
+  .section-title { font-size: .95rem; }
+  .m-grid-2 > * { width: 50% !important; }
+  .m-grid-2 { --bs-gutter-x: .9rem; --bs-gutter-y: .9rem; }
+  .m-grid-2 .service-item { height: 100%; min-height: 0; padding: 18px 10px; }
+  .m-grid-2 .service-item .service-icon { width: 52px; height: 52px; margin-bottom: 12px; }
+  .m-grid-2 .service-item .fa-2x { font-size: 1.3em; }
+  .m-grid-2 .service-item h5 { font-size: 1rem; margin-bottom: 6px !important; }
+  .m-grid-2 .service-item p { font-size: .82rem; }
+  .m-grid-2 .team-photo { height: 150px !important; }
+  .m-grid-2 .team-photo i { font-size: 44px !important; }
+  .m-grid-2 .p-4 { padding: 14px 10px !important; }
+
+  /* Loại phòng ở trang chủ: vuốt ngang */
+  .m-swipe { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 14px; }
+  .m-swipe::-webkit-scrollbar { display: none; }
+  .m-swipe > * { flex: 0 0 86%; width: 86%; scroll-snap-align: center; }
+  .m-swipe .room-item { display: flex; flex-direction: column; }
+  .m-swipe .room-item .img-fluid { width: 100%; height: 190px; object-fit: cover; }
+
+  .m-swipe .room-item h5 { font-size: 1.05rem; }
+  .m-swipe .room-item .ps-2 { white-space: nowrap; font-size: .85em; }
+  .m-swipe .room-item .border-end { margin-right: .6rem !important; padding-right: .6rem !important; }
+  .container-xxl .bg-dark .btn { display: block; max-width: 280px; margin: 0 0 12px !important; padding: 12px 16px; }
+
+  /* Nhóm dịch vụ: một hàng vuốt ngang thay vì nhiều hàng nút */
+  .m-pills { flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; scrollbar-width: none; }
+  .m-pills::-webkit-scrollbar { display: none; }
+  .m-pills .nav-link { white-space: nowrap; padding: 10px 14px; }
+
+  #mainRoomImg { height: 250px !important; }
+
+  /* Chân trang gọn lại, chừa chỗ cho thanh điều hướng dưới */
+  .footer { margin-top: 0; padding-top: 32px; padding-bottom: calc(128px + env(safe-area-inset-bottom)); } /* chừa chỗ cho thanh dưới và nút lên đầu trang */
+  .footer .container.pb-5 { padding-bottom: 1rem !important; }
+  .footer .row.g-5, .footer .row.gy-5 { --bs-gutter-y: 1.5rem; }
+  .footer .section-title { margin-bottom: .75rem !important; }
+  .footer .btn.btn-link { font-size: 14px; padding: 5px 0; white-space: normal; }
+  .footer .btn.btn-social { width: 42px; height: 42px; }
+  .footer .copyright { padding: 18px 0; }
+  .footer .footer-menu a { margin-right: 8px; padding-right: 8px; }
+  .back-to-top { right: 14px; bottom: calc(76px + env(safe-area-inset-bottom)); width: 42px; height: 42px; opacity: .9; display: none; text-align: center; line-height: 42px; }
+
+  /* Thanh điều hướng dưới cùng */
+  .mobile-nav {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1025;
+    background: #fff; border-top: 1px solid #e5e7eb; box-shadow: 0 -4px 16px rgba(15, 23, 43, .1);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mobile-nav a, .mobile-nav .mn-as { flex: 1 1 0; min-width: 0; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #4b5563; font-size: .72rem; font-weight: 500; text-decoration: none; }
+  .mobile-nav a i, .mobile-nav .mn-as i { font-size: 1.15rem; }
+  .mobile-nav .mn-as { border: 0; background: none; padding: 0; }
+  .mobile-nav .mn-as i { color: #955600; }
+  .mobile-nav span { white-space: nowrap; }
+  /* Trợ lý mở từ thanh dưới, nên bỏ nút nổi để không che nút bấm và chân trang */
+  .as-open { display: none !important; }
+  .mobile-nav a.active { color: #955600; font-weight: 700; }
+  .mobile-nav a.active i { color: var(--primary); }
+}

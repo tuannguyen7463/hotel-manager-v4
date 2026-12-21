@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Hotel Manager - Room Detail" />
+    <meta name="author" content="Hotel Manager" />
+    <title>Sửa phòng - Hotelier</title>
+    <link href="/admin/css/styles.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="/admin/css/luxury.css" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(() => {
+            const imageFile = $("#imageFile");
+            imageFile.change(function (e) {
+                const imgURL = URL.createObjectURL(e.target.files[0]);
+                $("#imagePreview").attr("src", imgURL);
+                $("#imagePreview").css({ display: "block" });
+            });
+        });
+    </script>
+    <%- include('../../partials/brand-head'); -%>
+  </head>
+
+<body class="sb-nav-fixed">
+    <%- include('../layout/header'); -%>
+
+    <div id="layoutSidenav">
+        <%- include('../layout/sidenav'); -%>
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="container-fluid px-4">
+                    <h1 class="mt-4">Quản lý phòng</h1>
+                    <ol class="breadcrumb mb-4">
+                        <li class="breadcrumb-item"><a href="/admin">Tổng quan</a></li>
+                        <li class="breadcrumb-item active"><a href="/admin/room">Phòng</a></li>
+                    </ol>
+                    <div class="row">
+                        <div class="col-6 mx-auto">
+                            <div>
+                                <h5 style="padding: 10px 0">Sửa thông tin phòng</h5>
+                                <% if (typeof error !== 'undefined') { %>
+                                    <div class="alert alert-danger"><%= error %></div>
+                                <% } %>
+                                <form action="/admin/update-room" method="post" enctype="multipart/form-data">
+                                    <input value="<%= room.id %>" name="id" type="text" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">Tên phòng</label>
+                                        <input value="<%= room.name %>" name="name" type="text" class="form-control" placeholder="Phòng 101" required />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Loại phòng</label>
+                                        <select name="type" class="form-select" required>
+                                            <option value="Single" <%= room.type === 'Single' ? 'selected' : '' %>>Single</option>
+                                            <option value="Double" <%= room.type === 'Double' ? 'selected' : '' %>>Double</option>
+                                            <option value="Suite" <%= room.type === 'Suite' ? 'selected' : '' %>>Suite</option>
+                                            <option value="Deluxe" <%= room.type === 'Deluxe' ? 'selected' : '' %>>Deluxe</option>
+                                            <option value="Nhà nguyên căn" <%= room.type === 'Nhà nguyên căn' ? 'selected' : '' %>>Nhà nguyên căn (thuê trọn căn)</option>
+                                        </select>
+                                    </div>
+                                    <div class="row">
+                                        <div class="mb-3 col-6">
+                                            <label class="form-label">Giá mỗi đêm (đ)</label>
+                                            <input value="<%= room.price %>" name="price" type="number" class="form-control" placeholder="500000" required />
+                                        </div>
+                                        <div class="mb-3 col-6">
+                                            <label class="form-label">Số khách tối đa</label>
+                                            <input value="<%= room.capacity %>" name="capacity" type="number" class="form-control" placeholder="2" required />
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="amenities">Tiện ích (phân tách bằng dấu phẩy)</label>
+                                        <input id="amenities" value="<%= room.amenities || '' %>" name="amenities" type="text" maxlength="500" class="form-control" placeholder="WiFi, Điều hòa, Bồn tắm" />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Trạng thái</label>
+                                        <select name="status" class="form-select" required>
+                                            <option value="AVAILABLE" <%= room.status === 'AVAILABLE' ? 'selected' : '' %>><%= statusName('AVAILABLE') %></option>
+                                            <option value="BOOKED" <%= room.status === 'BOOKED' ? 'selected' : '' %>><%= statusName('BOOKED') %></option>
+                                            <option value="MAINTENANCE" <%= room.status === 'MAINTENANCE' ? 'selected' : '' %>><%= statusName('MAINTENANCE') %></option>
+                                            <option value="CLEANING" <%= room.status === 'CLEANING' ? 'selected' : '' %>><%= statusName('CLEANING') %></option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="formFile" class="form-label">Ảnh phòng</label>
+                                        <input name="image" class="form-control" type="file" id="imageFile" accept=".png, .jpg, .jpeg" />
+                                    </div>
+                                    <% if (room.image) { %>
+                                        <img style="max-height: 250px; display: block;" alt="image preview" id="imagePreview" src="/images/product/<%= room.image %>" />
+                                    <% } else { %>
+                                        <img style="max-height: 250px; display: none;" alt="image preview" id="imagePreview" />
+                                    <% } %>
+                                    <div class="mb-3">
+                                        <label class="form-label">Mô tả</label>
+                                        <textarea name="description" class="form-control" rows="3"><%= room.description || '' %></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <button type="submit" class="btn btn-warning">Lưu thay đổi</button>
+                                    </div>
+                                </form>
+                                <hr class="my-4" />
+                                <h4 class="mb-3"><i class="fas fa-images me-2"></i>Thư viện ảnh phòng (<%= (room.images || []).length %>/8)</h4>
+                                <div class="d-flex flex-wrap gap-3 mb-3">
+                                    <% (room.images || []).forEach(function (img) { %>
+                                    <div class="text-center">
+                                        <img src="/images/product/<%= img.url %>" alt="Ảnh phòng" style="width:160px;height:110px;object-fit:cover" class="rounded border d-block mb-1" />
+                                        <form method="post" action="/admin/room/<%= room.id %>/images/<%= img.id %>/delete" data-confirm="Xóa ảnh này khỏi thư viện?"><button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button></form>
+                                    </div>
+                                    <% }) %>
+                                    <% if (!(room.images || []).length) { %><p class="text-muted">Chưa có ảnh trong thư viện.</p><% } %>
+                                </div>
+                                <form method="post" action="/admin/room/<%= room.id %>/images" enctype="multipart/form-data" class="d-flex gap-2" style="max-width:520px">
+                                    <input name="image" class="form-control" type="file" accept=".png, .jpg, .jpeg" required />
+                                    <button class="btn btn-primary text-nowrap" type="submit">Thêm ảnh</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <%- include('../layout/footer'); -%>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="/admin/js/scripts.js"></script>
+</body>
+</html>

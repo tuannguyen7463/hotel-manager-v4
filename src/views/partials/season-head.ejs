@@ -1,0 +1,6 @@
+<%# Giao diện theo mùa: chỉ tải khi có mùa đang bật (res.locals.season, xem src/services/season.service.ts) %>
+<% if (typeof season !== 'undefined' && season) { %>    <link href="/shared/season/season.css" rel="stylesheet" />
+    <link href="/shared/season/<%= season.key %>.css" rel="stylesheet" data-season="<%= season.key %>" />
+<% if (season.heroImage) { %>    <style>.page-header { background-image: url("<%= season.heroImage %>") !important; }</style>
+<% } %>
+<% } %>

@@ -1,0 +1,69 @@
+<%- include('../layout/header'); -%>
+<% const _badge = { NEW: 'warning text-dark', IN_PROGRESS: 'primary', RESOLVED: 'success', CANCELLED: 'secondary' };
+   const _d = function (v) { return new Date(v).toLocaleDateString('vi-VN', { timeZone: 'UTC' }); };
+   const _roomName = function (b) { return (b.Room && b.Room.name) || (b.roomBookings[0] && b.roomBookings[0].room.name) || 'Phòng'; }; %>
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container" style="max-width: 860px">
+    <h1 class="mb-2">Báo sự cố <span class="text-primary">phòng</span></h1>
+    <p class="text-muted">Đèn, điều hòa, tivi hay bất cứ thứ gì trong phòng không ổn, hãy cho chúng tôi biết để xử lý. Trường hợp khẩn cấp, hãy gọi lễ tân trước.</p>
+    <% if (success_msg.length) { %><div class="alert alert-success" data-flash="success"><%= success_msg[0] %></div><% } %>
+    <% if (error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+
+    <% if (!bookings.length) { %>
+    <div class="alert alert-info" id="noStay">
+      Mục này dành cho khách đang lưu trú: đơn đặt phòng đã được xác nhận và hôm nay nằm trong thời gian ở.
+      <a class="alert-link" href="/my-bookings">Xem đơn của tôi</a> hoặc <a class="alert-link" href="/contact">liên hệ khách sạn</a>.
+    </div>
+    <% } else { %>
+    <form method="post" action="/incidents" class="bg-light rounded p-3 p-md-4 mb-4">
+      <div class="mb-3">
+        <label class="form-label fw-bold" for="bookingId">Phòng của bạn</label>
+        <select class="form-select <%= form.errorField === 'bookingId' ? 'is-invalid' : '' %>" id="bookingId" name="bookingId" required>
+          <% bookings.forEach(function (b) { %>
+          <option value="<%= b.id %>" <%= String(form.bookingId) === String(b.id) ? 'selected' : '' %>><%= _roomName(b) %> (đơn #<%= b.id %>, <%= _d(b.checkInDate) %> đến <%= _d(b.checkOutDate) %>)</option>
+          <% }) %>
+        </select>
+      </div>
+      <fieldset class="mb-3">
+        <legend class="form-label fw-bold fs-6">Vấn đề gì?</legend>
+        <div class="incident-grid">
+          <% categories.forEach(function (c) { %>
+          <label class="incident-opt"><input type="radio" name="category" value="<%= c.key %>" required <%= form.category === c.key ? 'checked' : '' %>><span><i class="fa <%= c.icon %>" aria-hidden="true"></i><%= c.label %></span></label>
+          <% }) %>
+        </div>
+      </fieldset>
+      <div class="mb-3">
+        <label class="form-label fw-bold" for="description">Mô tả</label>
+        <textarea class="form-control <%= form.errorField === 'description' ? 'is-invalid' : '' %>" id="description" name="description" rows="3" minlength="5" maxlength="1000" required placeholder="Ví dụ: Bóng đèn đầu giường bên trái không sáng"><%= form.description || '' %></textarea>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="isUrgent" name="isUrgent" value="1" <%= form.isUrgent ? 'checked' : '' %>>
+        <label class="form-check-label" for="isUrgent">Khẩn cấp (rò nước, mất điện, không vào được phòng...)</label>
+      </div>
+      <button class="btn btn-primary py-2 px-4" type="submit"><i class="fa fa-paper-plane me-2"></i>Gửi báo cáo</button>
+      <a class="btn btn-link" href="/room-guide">Thử tự xử lý trước</a>
+    </form>
+    <% } %>
+
+    <% if (incidents.length) { %>
+    <h4 class="mb-3">Báo cáo đã gửi</h4>
+    <% incidents.forEach(function (i) { %>
+    <div class="border rounded p-3 mb-3 incident-card">
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+        <strong><%= categoryLabel(i.category) %></strong><span class="text-muted"><%= i.room.name %></span>
+        <% if (i.isUrgent) { %><span class="badge bg-danger">Khẩn cấp</span><% } %>
+        <span class="badge bg-<%= _badge[i.status] %> ms-auto"><%= statusLabel[i.status] %></span>
+      </div>
+      <p class="mb-1" style="white-space:pre-line;overflow-wrap:anywhere"><%= i.description %></p>
+      <% if (i.adminNote) { %><div class="alert alert-light border py-2 px-3 my-2"><strong>Khách sạn:</strong> <%= i.adminNote %></div><% } %>
+      <div class="d-flex align-items-center"><small class="text-muted">Gửi lúc <%= new Date(i.createdAt).toLocaleString('vi-VN') %></small>
+        <% if (i.status === 'NEW') { %>
+        <form method="post" action="/incidents/<%= i.id %>/cancel" class="ms-auto" data-confirm="Hủy báo cáo này?"><button class="btn btn-sm btn-outline-danger">Hủy</button></form>
+        <% } %>
+      </div>
+    </div>
+    <% }) %>
+    <% } %>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

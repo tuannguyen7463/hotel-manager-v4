@@ -1,0 +1,162 @@
+<%- include('../layout/header'); -%>
+
+<div
+  class="container-fluid page-header mb-5 p-0"
+  style="background-image: url(/client/img/carousel-1.jpg)"
+>
+  <div class="container-fluid page-header-inner py-5">
+    <div class="container text-center pb-5">
+      <h1 class="display-3 text-white mb-3 animated slideInDown">
+        Lịch sử đặt phòng
+      </h1>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb justify-content-center text-uppercase">
+          <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+          <li class="breadcrumb-item"><a href="/profile">Tài khoản</a></li>
+          <li class="breadcrumb-item text-white active" aria-current="page">
+            Lịch sử đặt phòng
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h6 class="section-title text-center text-primary text-uppercase">
+        Tài khoản của tôi
+      </h6>
+      <h1 class="mb-5">
+        Lịch sử <span class="text-primary text-uppercase">đặt phòng</span>
+      </h1>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-10 wow fadeInUp" data-wow-delay="0.3s">
+        <div id="messageArea" class="mb-3">
+          <% if (success_msg && success_msg.length > 0) { %>
+          <div class="alert alert-success alert-dismissible fade show"
+            role="alert" data-flash="success">
+            <%= success_msg[0] %>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Close"
+            ></button>
+          </div>
+          <% } %> <% if (error_msg && error_msg.length > 0) { %>
+          <div class="alert alert-danger alert-dismissible fade show"
+            role="alert" data-flash="error">
+            <%= error_msg[0] %>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Close"
+            ></button>
+          </div>
+          <% } %>
+        </div>
+<%
+  const _st = { PENDING: ['Chờ xác nhận','warning'], CONFIRMED: ['Đã xác nhận','primary'], CHECKED_IN: ['Đang ở','info'], CHECKED_OUT: ['Đã trả phòng','success'], CANCELLED: ['Đã hủy','secondary'] };
+  const _pay = { PENDING: 'Chờ thanh toán', SUCCESS: 'Đã thanh toán', FAILED: 'Thất bại', REFUNDED: 'Đã hoàn tiền' };
+%>
+        <% if (typeof bookings !== 'undefined' && bookings.length > 0) { %>
+        <div class="table-responsive shadow-sm rounded">
+          <table class="table table-hover table-bordered align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th scope="col" class="text-center">Mã ĐP</th>
+                <th scope="col">Phòng</th>
+                <th scope="col">Ngày nhận</th>
+                <th scope="col">Ngày trả</th>
+                <th scope="col" class="text-end">Tổng tiền</th>
+                <th scope="col" class="text-center">Trạng thái</th>
+                <th scope="col" class="text-center">Thanh toán</th>
+                <th scope="col" class="text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% bookings.forEach(function(booking) { const rb = booking.roomBookings && booking.roomBookings[0]; const st = _st[booking.status] || [booking.status, 'dark']; const paid = booking.payment && booking.payment.paymentStatus; %>
+              <tr>
+                <td class="text-center"><a href="/booking/success?id=<%= booking.id %>"><strong>#<%= booking.id %></strong></a><small class="d-block text-muted"><%= new Date(booking.createdAt).toLocaleDateString('vi-VN') %></small></td>
+                <td>
+                  <% if (rb && rb.room) { %><a href="/rooms/<%= rb.room.id %>"><%= rb.room.name %></a><small class="d-block text-muted">(<%= rb.room.type %>)</small><% } else { %><span class="text-muted">N/A</span><% } %>
+                </td>
+                <td><%= new Date(booking.checkInDate).toLocaleDateString('vi-VN') %></td>
+                <td><%= new Date(booking.checkOutDate).toLocaleDateString('vi-VN') %></td>
+                <td class="text-end">
+                  <%= booking.totalPrice.toLocaleString('vi-VN') %>đ
+                  <% if (booking.discountAmount > 0) { %><small class="d-block text-success">Mã <%= booking.couponCode %>: -<%= booking.discountAmount.toLocaleString('vi-VN') %>đ</small><% } %>
+                </td>
+                <td class="text-center"><span class="st <%= statusTone(booking.status) %>"><%= statusName(booking.status) %></span></td>
+                <td class="text-center"><%= paid ? _pay[paid] : 'Chưa thanh toán' %></td>
+                <td class="text-center">
+                  <% if (booking.status === 'PENDING' && paid !== 'SUCCESS' && paid !== 'REFUNDED') { %>
+                  <form action="/payment/checkout/<%= booking.id %>" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-primary mb-1"><i class="fas fa-credit-card"></i> Thanh toán</button>
+                  </form>
+                  <% if (booking.holdUntil && new Date(booking.holdUntil) > new Date()) { %><small class="d-block text-muted mb-1">Giữ phòng đến <%= new Date(booking.holdUntil).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }) %></small><% } %>
+                  <% } %>
+                  <% if (booking.status === 'PENDING') { %>
+                  <form action="/my-bookings/<%= booking.id %>/cancel" method="POST" class="d-inline" data-confirm="Bạn có chắc chắn muốn hủy đặt phòng này?">
+                    <button type="submit" class="btn btn-sm btn-danger mb-1"><i class="fas fa-times"></i> Hủy</button>
+                  </form>
+                  <% } %>
+                  <% if (['PENDING', 'CONFIRMED', 'CHECKED_IN'].includes(booking.status)) { %>
+                  <a class="btn btn-sm btn-outline-primary mb-1" href="/service"><i class="fas fa-concierge-bell"></i> Đặt dịch vụ</a>
+                  <% } %>
+                  <% if (canReportIncident(booking)) { %>
+                  <a class="btn btn-sm btn-outline-dark mb-1" href="/incidents?bookingId=<%= booking.id %>"><i class="fas fa-tools"></i> Báo sự cố</a>
+                  <% } %>
+                  <% if (booking.status === 'CHECKED_OUT' && !booking.review) { %>
+                  <button class="btn btn-sm btn-outline-success mb-1" type="button" data-bs-toggle="collapse" data-bs-target="#rv<%= booking.id %>" aria-expanded="false">Đánh giá</button>
+                  <% } else if (booking.review) { %>
+                  <small class="text-success d-block">Đã đánh giá <%= booking.review.rating %>★</small>
+                  <% } %>
+                </td>
+              </tr>
+              <% if (booking.status === 'CHECKED_OUT' && !booking.review) { %>
+              <tr class="collapse" id="rv<%= booking.id %>">
+                <td colspan="8">
+                  <form method="post" action="/reviews/<%= booking.id %>" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                      <label class="form-label" for="rating<%= booking.id %>">Số sao</label>
+                      <select class="form-select" id="rating<%= booking.id %>" name="rating" required>
+                        <% for (let i = 5; i >= 1; i--) { %><option value="<%= i %>"><%= i %> sao</option><% } %>
+                      </select>
+                    </div>
+                    <div class="col-md-7">
+                      <label class="form-label" for="cmt<%= booking.id %>">Nhận xét</label>
+                      <input class="form-control" id="cmt<%= booking.id %>" name="comment" maxlength="1000" placeholder="Chia sẻ trải nghiệm của bạn">
+                    </div>
+                    <div class="col-md-2"><button class="btn btn-success w-100" type="submit">Gửi</button></div>
+                  </form>
+                </td>
+              </tr>
+              <% } %>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <div class="alert alert-warning text-center shadow-sm" role="alert">
+          <i class="fas fa-info-circle me-2"></i>Bạn chưa có lịch sử đặt phòng
+          nào.
+          <a href="/booking" class="alert-link ms-2">Đặt phòng ngay!</a>
+        </div>
+        <% } %>
+
+        <div class="text-center mt-4">
+          <a href="/profile" class="btn btn-outline-secondary"
+            ><i class="fas fa-arrow-left me-1"></i> Quay lại trang tài khoản</a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="margin-bottom: 300px"></div>
+<%- include('../layout/footer'); -%>

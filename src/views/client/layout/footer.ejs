@@ -1,0 +1,118 @@
+<div
+  class="container-fluid bg-dark text-light footer wow fadeIn"
+  data-wow-delay="0.1s"
+>
+  <div class="container pb-5">
+    <div class="row g-5">
+      <div class="col-md-6 col-lg-4">
+        <div class="ft-about">
+          <a href="/" class="brand mb-3" aria-label="Hotelier, về trang chủ"><img src="/shared/brand/mark.svg" alt="" /><span class="brand-name">Hotelier</span></a>
+          <p class="text-white mb-0">
+            Website đặt phòng khách sạn Hotel Manager: tìm phòng trống, đặt phòng, thanh toán trực tuyến và đặt kèm dịch vụ spa, ẩm thực, sự kiện chỉ trong vài bước.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <h6
+          class="section-title text-start text-primary text-uppercase mb-4"
+        >
+          Liên hệ
+        </h6>
+        <p class="mb-2">
+          <i class="fa fa-map-marker-alt me-3"></i>Đại học Công Nghiệp Hà Nội
+        </p>
+        <p class="mb-2">
+          <i class="fa fa-phone-alt me-3"></i>+012 231 222
+        </p>
+        <p class="mb-2">
+          <i class="fa fa-envelope me-3"></i><a class="text-light" href="mailto:trananhquyly@gmail.com">trananhquyly@gmail.com</a>
+        </p>
+        <div class="d-flex pt-2">
+          <a class="btn btn-outline-light btn-social" href=""
+            ><i class="fab fa-twitter"></i
+          ></a>
+          <a class="btn btn-outline-light btn-social" href=""
+            ><i class="fab fa-facebook-f"></i
+          ></a>
+          <a class="btn btn-outline-light btn-social" href=""
+            ><i class="fab fa-youtube"></i
+          ></a>
+          <a class="btn btn-outline-light btn-social" href=""
+            ><i class="fab fa-linkedin-in"></i
+          ></a>
+        </div>
+      </div>
+      <div class="col-lg-5 col-md-12">
+        <div class="row gy-5 g-4">
+          <div class="col-6">
+            <h6
+              class="section-title text-start text-primary text-uppercase mb-4"
+            >
+              Khách sạn
+            </h6>
+            <a class="btn btn-link" href="/team">Về chúng tôi</a>
+            <a class="btn btn-link" href="/contact">Liên hệ</a>
+            <a class="btn btn-link" href="/privacy">Chính sách bảo mật</a>
+            <a class="btn btn-link" href="/terms">Điều khoản</a>
+            <a class="btn btn-link" href="/room-guide">Hướng dẫn sử dụng phòng</a>
+            <a class="btn btn-link" href="/faq">Hỗ trợ</a>
+          </div>
+          <div class="col-6">
+            <h6
+              class="section-title text-start text-primary text-uppercase mb-4"
+            >
+              Dịch vụ
+            </h6>
+            <a class="btn btn-link" href="/service#dining">Ẩm thực</a>
+            <a class="btn btn-link" href="/service#spa">Spa</a>
+            <a class="btn btn-link" href="/service#sport">Thể thao, giải trí</a>
+            <a class="btn btn-link" href="/service#event">Sự kiện, tiệc</a>
+            <a class="btn btn-link" href="/service#gym">Gym, yoga</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="copyright">
+      <div class="row">
+        <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+          &copy; <a class="border-bottom" href="/">Hotel Manager</a>, Bảo lưu mọi quyền.
+          Thiết kế bởi <span class="border-bottom">Hà Nguyễn</span>, chỉnh sửa bảo trì bởi <span class="border-bottom">Vũ Tuấn</span>
+        </div>
+        <div class="col-md-6 text-center text-md-end">
+          <div class="footer-menu">
+            <a href="/">Trang chủ</a>
+            <a href="/cookies">Cookies</a>
+            <a href="/contact">Giúp đỡ</a>
+            <a href="/faq">Câu hỏi thường gặp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% if (typeof toast_msg !== 'undefined' && toast_msg.length) { %><div data-flash="success" hidden><%= toast_msg[0] %></div><% } %>
+<%- include('mobile-nav'); -%>
+<%- include('assistant'); -%>
+<a href="#" aria-label="Lên đầu trang" class="btn btn-lg btn-primary btn-lg-square back-to-top"
+  ><i class="bi bi-arrow-up"></i
+></a>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/client/lib/wow/wow.min.js"></script>
+<script src="/client/lib/easing/easing.min.js"></script>
+<script src="/client/lib/waypoints/waypoints.min.js"></script>
+<script src="/client/lib/counterup/counterup.min.js"></script>
+<script src="/client/lib/owlcarousel/owl.carousel.min.js"></script>
+<script src="/client/lib/tempusdominus/js/moment.min.js"></script>
+<script src="/client/lib/tempusdominus/js/moment-timezone.min.js"></script>
+<script src="/client/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+
+<script src="/client/js/main.js"></script>
+<script src="/shared/mobile-table.js"></script>
+<script src="/client/js/assistant.js"></script>
+</body>
+</html>

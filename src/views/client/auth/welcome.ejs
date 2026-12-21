@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng nhập thành công - Hotelier</title>
+    <!-- Dự phòng nếu JavaScript bị tắt -->
+    <noscript><meta http-equiv="refresh" content="4;url=<%= nextUrl %>" /></noscript>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link href="/client/css/member.css" rel="stylesheet" />
+    <%- include('../../partials/brand-head'); -%>
+  </head>
+  <body class="welcome-body">
+    <main class="welcome-card" role="status" aria-live="polite">
+      <div class="wc-brand">Hotelier</div>
+
+      <svg class="wc-check" viewBox="0 0 92 92" aria-hidden="true">
+        <circle cx="46" cy="46" r="41"></circle>
+        <path d="M27 47 L41 61 L66 33"></path>
+      </svg>
+
+      <h1>Đăng nhập thành công</h1>
+      <div class="wc-name">
+        Chào mừng quay trở lại, <%= (user && (user.fullName || user.username)) || 'quý khách' %>
+      </div>
+      <p class="wc-sub">
+        <i class="fa fa-calendar-check me-1" style="color:#fea116"></i>
+        Đang chuyển bạn đến <strong>Đặt phòng</strong> dành riêng cho hội viên…
+      </p>
+
+      <div class="wc-progress"><span></span></div>
+
+      <a class="btn-go text-decoration-none" href="<%= nextUrl %>">
+        Vào đặt phòng ngay <i class="fa fa-arrow-right ms-1"></i>
+      </a>
+    </main>
+
+    <script>
+      // Hiển thị thông báo ~3 giây rồi tự chuyển sang trang đặt phòng
+      setTimeout(function () {
+        window.location.replace(<%- JSON.stringify(nextUrl) %>);
+      }, 3400);
+    </script>
+  </body>
+</html>

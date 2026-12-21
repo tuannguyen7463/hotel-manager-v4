@@ -1,0 +1,30 @@
+<%# Khung chung của trang đăng nhập và đăng ký. Cần: title, heading, lead %>
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title><%= title %> - Hotelier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <%- include('../../partials/brand-head'); -%>
+    <%- include('../../partials/season-head'); -%>
+    <link href="/client/css/auth.css" rel="stylesheet" />
+    <script src="/client/js/auth.js" defer></script>
+  </head>
+  <body>
+    <div class="au">
+      <aside class="au-side">
+        <a class="brand" href="/"><img src="/shared/brand/mark.svg" alt="" /><span class="brand-name">Hotelier</span></a>
+        <div class="au-pitch">
+          <p class="au-big">Phòng đẹp đang chờ bạn.</p>
+          <p>Đặt phòng, thanh toán và gọi dịch vụ ngay trên điện thoại.</p>
+        </div>
+      </aside>
+      <main class="au-main">
+        <div class="au-box">
+          <a class="au-back" href="/">← Về trang chủ</a>
+          <img class="au-logo" src="/shared/brand/logo.svg" alt="Hotelier" width="64" height="64" />
+          <h1><%= heading %></h1>
+          <p class="au-lead"><%= lead %></p>

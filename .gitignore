@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+# Keep environment variables out of version control
+.env
+.env.*
+!.env.example
+# Ảnh người dùng tải lên (ảnh đại diện, ảnh mùa) không đưa lên git
+public/images/avatar/*
+public/images/season/*
+.chk-tmp.js

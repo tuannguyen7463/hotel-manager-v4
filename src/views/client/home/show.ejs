@@ -1,0 +1,564 @@
+<%- include('../layout/header'); -%>
+<% const _m = (typeof user !== 'undefined' && user) ? user : null; %>
+<% const _ss = (typeof season !== 'undefined' && season) ? season : null; %>
+
+<!-- banner -->
+<div class="container-fluid p-0 mb-5">
+  <div id="header-carousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      <% if (_ss) { %>
+      <div class="carousel-item active season-slide">
+        <img class="w-100" src="<%= _ss.heroUrl %>" alt="<%= _ss.name %>" />
+        <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
+          <div class="p-3" style="max-width: 760px">
+            <span class="ss-kicker animated slideInDown"><i class="fa <%= _ss.icon %>" aria-hidden="true"></i><%= _ss.name %></span>
+            <h1 class="display-3 text-white mb-4 animated slideInDown"><%= _ss.heroTitle %></h1>
+            <a href="<%= _ss.linkHref %>" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft"><%= _ss.linkLabel %></a>
+            <a href="<%= _m ? '/booking' : '/login' %>" class="btn btn-light py-md-3 px-md-5 animated slideInRight"><%= _m ? 'Đặt phòng ngay' : 'Đăng nhập để đặt' %></a>
+          </div>
+        </div>
+      </div>
+      <% } %>
+      <% if (!_ss || _ss.heroImage) { %><%# Mùa dùng sẵn ảnh khách sạn này thì không lặp lại %>
+      <div class="carousel-item <%= _ss ? '' : 'active' %>">
+        <img class="w-100" src="/client/img/carousel-1.jpg" alt="Image" />
+        <div
+          class="carousel-caption d-flex flex-column align-items-center justify-content-center"
+        >
+          <div class="p-3" style="max-width: 700px">
+            <h6
+              class="section-title text-white text-uppercase mb-3 animated slideInDown"
+            >
+              Nghỉ dưỡng giữa lòng Hà Nội
+            </h6>
+            <h1 class="display-3 text-white mb-4 animated slideInDown">
+              Phòng đẹp, đặt trong vài phút
+            </h1>
+            <a
+              href="/rooms"
+              class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft"
+              >Xem phòng</a
+            >
+            <a
+              href="<%= _m ? '/booking' : '/login' %>"
+              class="btn btn-light py-md-3 px-md-5 animated slideInRight"
+              ><%= _m ? 'Đặt phòng ngay' : 'Đăng nhập để đặt' %></a
+            >
+          </div>
+        </div>
+      </div>
+      <% } %>
+      <div class="carousel-item">
+        <img class="w-100" src="/client/img/carousel-2.jpg" alt="Image" />
+        <div
+          class="carousel-caption d-flex flex-column align-items-center justify-content-center"
+        >
+          <div class="p-3" style="max-width: 700px">
+            <h6
+              class="section-title text-white text-uppercase mb-3 animated slideInDown"
+            >
+              Nghỉ dưỡng giữa lòng Hà Nội
+            </h6>
+            <h1 class="display-3 text-white mb-4 animated slideInDown">
+              Phòng đẹp, đặt trong vài phút
+            </h1>
+            <a
+              href="/rooms"
+              class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft"
+              >Xem phòng</a
+            >
+            <a
+              href="<%= _m ? '/booking' : '/login' %>"
+              class="btn btn-light py-md-3 px-md-5 animated slideInRight"
+              ><%= _m ? 'Đặt phòng ngay' : 'Đăng nhập để đặt' %></a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    <button
+      class="carousel-control-prev"
+      type="button"
+      data-bs-target="#header-carousel"
+      data-bs-slide="prev"
+    >
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Trước</span>
+    </button>
+    <button
+      class="carousel-control-next"
+      type="button"
+      data-bs-target="#header-carousel"
+      data-bs-slide="next"
+    >
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Sau</span>
+    </button>
+  </div>
+</div>
+
+<!-- search -->
+<div class="container-fluid booking pb-5 wow fadeIn" data-wow-delay="0.1s">
+  <div class="container">
+    <%- include('_search'); -%>
+  </div>
+</div>
+<% if (_ss && _ss.photos.length) { %>
+<!-- ảnh thật của mùa đang bật -->
+<section class="container-xxl season-photos pb-4" aria-label="<%= _ss.name %> tại Hotelier">
+  <div class="container">
+    <div class="sp-head">
+      <div><h6 class="section-title text-start text-primary text-uppercase mb-1"><%= _ss.name %></h6><h2>Mùa lễ hội tại Hotelier</h2><p class="text-muted"><%= _ss.greeting %></p></div>
+      <a class="btn btn-outline-primary" href="<%= _ss.linkHref %>"><%= _ss.linkLabel %></a>
+    </div>
+    <div class="sp-grid">
+      <% _ss.photos.forEach(function (p) { %>
+      <figure><img src="<%= p.src %>" alt="<%= p.caption %>" loading="lazy" width="1200" height="900">
+        <figcaption><%= p.caption %><small>Ảnh: <a href="<%= p.link %>" target="_blank" rel="noopener"><%= p.by %></a> / Unsplash</small></figcaption></figure>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- DẢI HỘI VIÊN / KHÁCH VÃNG LAI -->
+<% if (_m) { %>
+<div class="container-xxl member-band wow fadeInUp" data-wow-delay="0.1s">
+  <div class="container">
+    <div class="mb-card">
+      <div>
+        <div class="mb-eyebrow"><i class="fa fa-crown me-2"></i>Dành riêng cho hội viên</div>
+        <h3>Chào mừng trở lại, <span><%= _m.fullName || _m.username %></span></h3>
+        <p>Thông tin của bạn đã được lưu sẵn — chọn phòng và đặt chỉ trong vài bước.</p>
+      </div>
+      <div class="mb-actions">
+        <a href="/booking" class="btn btn-primary"><i class="fa fa-calendar-check me-2"></i>Đặt phòng ngay</a>
+        <a href="/my-bookings" class="btn btn-outline-light"><i class="fa fa-history me-2"></i>Lịch sử đặt phòng</a>
+      </div>
+    </div>
+  </div>
+</div>
+<% } else { %>
+<div class="container-xxl member-band is-guest wow fadeInUp" data-wow-delay="0.1s">
+  <div class="container">
+    <div class="mb-card">
+      <div>
+        <div class="mb-eyebrow"><i class="fa fa-gem me-2"></i>Ưu đãi hội viên</div>
+        <h3>Trở thành hội viên <span>Hotelier</span></h3>
+        <div class="perk-list">
+          <span><i class="fa fa-check-circle"></i>Đặt phòng trực tuyến</span>
+          <span><i class="fa fa-check-circle"></i>Theo dõi &amp; hủy đặt phòng</span>
+          <span><i class="fa fa-check-circle"></i>Thông tin điền sẵn khi đặt</span>
+        </div>
+      </div>
+      <div class="mb-actions">
+        <a href="/register" class="btn btn-primary"><i class="fa fa-user-plus me-2"></i>Đăng ký miễn phí</a>
+        <a href="/login" class="btn btn-outline-light"><i class="fa fa-sign-in-alt me-2"></i>Đăng nhập</a>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- banner -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <h6 class="section-title text-start text-primary text-uppercase">
+          Về chúng tôi
+        </h6>
+        <h1 class="mb-4">
+          Chào mừng đến với
+          <span class="text-primary text-uppercase">Hotelier</span>
+        </h1>
+        
+        <p class="mb-4">
+          Chào mừng đến với Hotelier, khách sạn sang trọng và yên bình của bạn. Chúng tôi tự hào mang đến trải nghiệm nghỉ dưỡng đẳng cấp quốc tế, kết hợp hoàn hảo giữa dịch vụ tận tâm, tiện nghi hiện đại và lòng hiếu khách nồng hậu. Dù bạn đang tìm kiếm một kỳ nghỉ thư giãn bên gia đình, một chuyến công tác hiệu quả, hay một không gian lãng mạn, Hotelier luôn sẵn sàng vượt qua mọi kỳ vọng của bạn. Hãy để chúng tôi tạo nên những kỷ niệm khó quên cho bạn.
+        </p>
+
+        <div class="row g-3 pb-4 m-grid-2">
+          <div class="col-sm-4 wow fadeIn" data-wow-delay="0.1s">
+            <div class="border rounded p-1">
+              <div class="border rounded text-center p-4">
+                <i class="fa fa-hotel fa-2x text-primary mb-2"></i>
+                <h2 class="mb-1" data-toggle="counter-up">5</h2>
+                <p class="mb-0">Phòng</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-sm-4 wow fadeIn" data-wow-delay="0.5s">
+            <div class="border rounded p-1">
+              <div class="border rounded text-center p-4">
+                <i class="fa fa-users fa-2x text-primary mb-2"></i>
+                <h2 class="mb-1" data-toggle="counter-up">5</h2>
+                <p class="mb-0">Nhân viên</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a class="btn btn-primary py-3 px-5 mt-2" href="/rooms">Xem phòng</a>
+      </div>
+      
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-6 text-end">
+            <img
+              class="img-fluid rounded w-75 wow zoomIn"
+              data-wow-delay="0.1s"
+              src="/client/img/about-1.jpg"
+              style="margin-top: 25%"
+            />
+          </div>
+          <div class="col-6 text-start">
+            <img
+              class="img-fluid rounded w-100 wow zoomIn"
+              data-wow-delay="0.3s"
+              src="/client/img/about-2.jpg"
+            />
+          </div>
+          <div class="col-6 text-end">
+            <img
+              class="img-fluid rounded w-50 wow zoomIn"
+              data-wow-delay="0.5s"
+              src="/client/img/about-3.jpg"
+            />
+          </div>
+          <div class="col-6 text-start">
+            <img
+              class="img-fluid rounded w-75 wow zoomIn"
+              data-wow-delay="0.7s"
+              src="/client/img/about-4.jpg"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- type room -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h6 class="section-title text-center text-primary text-uppercase">
+        Phòng
+      </h6>
+      <h1 class="mb-5">
+        Chọn loại phòng hợp với bạn
+      </h1>
+    </div>
+    <div class="row g-4 m-swipe">
+      
+      <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+        <div class="room-item shadow rounded overflow-hidden h-100">
+          <div class="position-relative">
+            <img class="img-fluid" src="/client/img/room-1.jpg" alt="Phòng Single" />
+            <small
+              class="position-absolute start-0 top-100 translate-middle-y bg-primary text-white rounded py-1 px-3 ms-4"
+              >500.000đ/đêm</small
+            >
+          </div>
+          <div class="p-4 mt-2">
+            <div class="d-flex justify-content-between mb-3">
+              <h5 class="mb-0">Phòng Single</h5>
+              <div class="ps-2">
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+              </div>
+            </div>
+            <div class="d-flex mb-3">
+              <small class="border-end me-3 pe-3"
+                ><i class="fa fa-bed text-primary me-2"></i>1 Giường đơn</small
+              >
+              <small class="border-end me-3 pe-3"
+                ><i class="fa fa-bath text-primary me-2"></i>1 Phòng tắm</small
+              >
+              <small><i class="fa fa-wifi text-primary me-2"></i>Wifi</small>
+            </div>
+            <p class="text-body mb-3">
+              Lý tưởng cho khách du lịch một mình, phòng Single ấm cúng cung cấp không gian nghỉ ngơi thoải mái và riêng tư.
+            </p>
+            <div class="d-flex justify-content-end"> <a class="btn btn-sm rounded py-2 px-4 btn-room-book <%= _m ? 'is-member' : 'is-guest' %>" href="<%= _m ? '/booking?type=Single' : '/login' %>"><%= _m ? 'Đặt ngay' : 'Đăng nhập để đặt' %></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.3s">
+        <div class="room-item shadow rounded overflow-hidden h-100">
+          <div class="position-relative">
+            <img class="img-fluid" src="/client/img/room-2.jpg" alt="Phòng Double" />
+            <small
+              class="position-absolute start-0 top-100 translate-middle-y bg-primary text-white rounded py-1 px-3 ms-4"
+              >800.000đ/đêm</small
+            >
+          </div>
+          <div class="p-4 mt-2">
+            <div class="d-flex justify-content-between mb-3">
+              <h5 class="mb-0">Phòng Double</h5>
+              <div class="ps-2">
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+              </div>
+            </div>
+            <div class="d-flex mb-3">
+              <small class="border-end me-3 pe-3"
+                ><i class="fa fa-bed text-primary me-2"></i>1 Giường đôi</small
+              >
+              <small class="border-end me-3 pe-3"
+                ><i class="fa fa-bath text-primary me-2"></i>1 Phòng tắm</small
+              >
+              <small><i class="fa fa-wifi text-primary me-2"></i>Wifi</small>
+            </div>
+            <p class="text-body mb-3">
+             Thiết kế hiện đại , phòng Double mang đến sự thư giãn tuyệt đối với giường cỡ lớn.
+            </p>
+            <div class="d-flex justify-content-end">
+              <a class="btn btn-sm rounded py-2 px-4 btn-room-book <%= _m ? 'is-member' : 'is-guest' %>" href="<%= _m ? '/booking?type=Double' : '/login' %>"><%= _m ? 'Đặt ngay' : 'Đăng nhập để đặt' %></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.6s">
+        <div class="room-item shadow rounded overflow-hidden h-100">
+          <div class="position-relative">
+            <img class="img-fluid" src="/client/img/room-3.jpg" alt="Phòng Suite" />
+            <small
+              class="position-absolute start-0 top-100 translate-middle-y bg-primary text-white rounded py-1 px-3 ms-4"
+              >1.500.000đ/đêm</small
+            >
+          </div>
+          <div class="p-4 mt-2">
+            <div class="d-flex justify-content-between mb-3">
+              <h5 class="mb-0">Phòng Suite</h5>
+              <div class="ps-2">
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+              </div>
+            </div>
+            <div class="d-flex mb-3">
+              <small class="border-end me-3 pe-3"
+                ><i class="fa fa-bed text-primary me-2"></i>1 Giường King</small
+              >
+              <small class="border-end me-3 pe-3"
+                ><i class="fa fa-bath text-primary me-2"></i>1 Bồn tắm</small
+              >
+              <small><i class="fa fa-wifi text-primary me-2"></i>Wifi</small>
+            </div>
+            <p class="text-body mb-3">
+              Trải nghiệm sự sang trọng với phòng Suite, bao gồm khu vực tiếp khách riêng biệt và bồn tắm thư giãn.
+            </p>
+            <div class="d-flex justify-content-end">
+              <a class="btn btn-sm rounded py-2 px-4 btn-room-book <%= _m ? 'is-member' : 'is-guest' %>" href="<%= _m ? '/booking?type=Suite' : '/login' %>"><%= _m ? 'Đặt ngay' : 'Đăng nhập để đặt' %></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.7s">
+        <div class="room-item shadow rounded overflow-hidden h-100">
+          <div class="position-relative">
+            <img class="img-fluid" src="/client/img/image3.jpg" alt="Phòng Deluxe" /> 
+            <small
+              class="position-absolute start-0 top-100 translate-middle-y bg-primary text-white rounded py-1 px-3 ms-4"
+              >3.000.000đ/đêm</small
+            >
+          </div>
+          <div class="p-4 mt-2">
+            <div class="d-flex justify-content-between mb-3">
+              <h5 class="mb-0">Phòng Deluxe</h5>
+              <div class="ps-2">
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+                <small class="fa fa-star text-primary"></small>
+              </div>
+            </div>
+            <div class="d-flex mb-3">
+              <small class="border-end me-3 pe-3"
+                ><i class="fa fa-bed text-primary me-2"></i>2 Giường đôi</small
+              >
+              <small class="border-end me-3 pe-3"
+                ><i class="fa fa-bath text-primary me-2"></i>2 Phòng tắm</small
+              >
+              <small><i class="fa fa-wifi text-primary me-2"></i>Wifi</small>
+            </div>
+            <p class="text-body mb-3">
+              Rộng rãi và cao cấp, phòng Deluxe hoàn hảo cho gia đình hoặc nhóm bạn, mang đến tầm nhìn toàn cảnh, hiện đại, văn minh
+            </p>
+            <div class="d-flex justify-content-end">
+              <a class="btn btn-sm rounded py-2 px-4 btn-room-book <%= _m ? 'is-member' : 'is-guest' %>" href="<%= _m ? '/booking?type=Deluxe' : '/login' %>"><%= _m ? 'Đặt ngay' : 'Đăng nhập để đặt' %></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- banner vido + dat phong -->
+<div class="container-xxl py-5 px-0 wow zoomIn" data-wow-delay="0.1s">
+  <div class="row g-0">
+    <div class="col-md-6 bg-dark d-flex align-items-center">
+      <div class="p-5">
+        <h6 class="section-title text-start text-white text-uppercase mb-3">
+          Nghỉ dưỡng giữa lòng Hà Nội
+        </h6>
+        <h1 class="text-white mb-4">Phòng đẹp, đặt trong vài phút</h1>
+        <p class="text-white mb-4">
+          Không gian nghỉ dưỡng giữa lòng Hà Nội với phòng nghỉ tiện nghi, hồ bơi vô cực, spa, nhà hàng Á – Âu và đội ngũ phục vụ 24/7. Đặt phòng trực tuyến, thanh toán nhanh và đặt kèm dịch vụ chỉ trong vài bước.
+        </p>
+        <a href="/rooms" class="btn btn-primary py-md-3 px-md-5 me-3"
+          >Xem phòng</a
+        >
+        <a href="<%= _m ? '/booking' : '/login' %>" class="btn btn-light py-md-3 px-md-5"><%= _m ? 'Đặt phòng' : 'Đăng nhập để đặt' %></a>
+      </div>
+    </div>
+    <div class="col-md-6 home-photo" role="img" aria-label="Hồ bơi của khách sạn"></div>
+  </div>
+</div>
+
+<!-- video -->
+<div
+  class="modal fade"
+  id="videoModal"
+  tabindex="-1"
+  aria-labelledby="exampleModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content rounded-0">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Video Youtube</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="ratio ratio-16x9">
+          <iframe
+            class="embed-responsive-item"
+            src=""
+            id="video"
+            allowfullscreen
+            allowscriptaccess="always"
+            allow="autoplay"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- service -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h6 class="section-title text-center text-primary text-uppercase">
+        Dịch vụ
+      </h6>
+      <h1 class="mb-5">
+        Mọi thứ cho kỳ nghỉ
+      </h1>
+    </div>
+    <div class="row g-4 m-grid-2">
+      <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+        <a class="service-item rounded" href="/rooms">
+          <div class="service-icon bg-transparent border rounded p-1">
+            <div
+              class="w-100 h-100 border rounded d-flex align-items-center justify-content-center"
+            >
+              <i class="fa fa-hotel fa-2x text-primary"></i>
+            </div>
+          </div>
+          <h5 class="mb-3">Phòng & căn hộ</h5>
+          <p class="text-body mb-0">Phòng đơn, phòng đôi, suite với đầy đủ tiện nghi, thư viện ảnh từng phòng.</p>
+        </a>
+      </div>
+      <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.2s">
+        <a class="service-item rounded" href="/service#dining">
+          <div class="service-icon bg-transparent border rounded p-1">
+            <div
+              class="w-100 h-100 border rounded d-flex align-items-center justify-content-center"
+            >
+              <i class="fa fa-utensils fa-2x text-primary"></i>
+            </div>
+          </div>
+          <h5 class="mb-3">Ẩm thực & nhà hàng</h5>
+          <p class="text-body mb-0">Nhà hàng Á – Âu, buffet sáng, set menu tối và phục vụ tại phòng.</p>
+        </a>
+      </div>
+      <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.3s">
+        <a class="service-item rounded" href="/service#spa">
+          <div class="service-icon bg-transparent border rounded p-1">
+            <div
+              class="w-100 h-100 border rounded d-flex align-items-center justify-content-center"
+            >
+              <i class="fa fa-spa fa-2x text-primary"></i>
+            </div>
+          </div>
+          <h5 class="mb-3">Spa & thể hình</h5>
+          <p class="text-body mb-0">Massage trị liệu, xông hơi đá muối, chăm sóc sức khỏe.</p>
+        </a>
+      </div>
+      <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.4s">
+        <a class="service-item rounded" href="/service#sport">
+          <div class="service-icon bg-transparent border rounded p-1">
+            <div
+              class="w-100 h-100 border rounded d-flex align-items-center justify-content-center"
+            >
+              <i class="fa fa-swimmer fa-2x text-primary"></i>
+            </div>
+          </div>
+          <h5 class="mb-3">Thể thao & giải trí</h5>
+          <p class="text-body mb-0">Hồ bơi vô cực, sân tennis và tour tham quan Hà Nội.</p>
+        </a>
+      </div>
+      <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.5s">
+        <a class="service-item rounded" href="/service#event">
+          <div class="service-icon bg-transparent border rounded p-1">
+            <div
+              class="w-100 h-100 border rounded d-flex align-items-center justify-content-center"
+            >
+              <i class="fa fa-glass-cheers fa-2x text-primary"></i>
+            </div>
+          </div>
+          <h5 class="mb-3">Sự kiện & tiệc</h5>
+          <p class="text-body mb-0">Phòng hội nghị, tiệc sinh nhật, trang trí phòng kỷ niệm.</p>
+        </a>
+      </div>
+      <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.6s">
+        <a class="service-item rounded" href="/service#gym">
+          <div class="service-icon bg-transparent border rounded p-1">
+            <div
+              class="w-100 h-100 border rounded d-flex align-items-center justify-content-center"
+            >
+              <i class="fa fa-dumbbell fa-2x text-primary"></i>
+            </div>
+          </div>
+          <h5 class="mb-3">GYM & Yoga</h5>
+          <p class="text-body mb-0">Phòng gym miễn phí, lớp yoga buổi sáng, huấn luyện viên cá nhân.</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- member -->
+<%- include('../team/_members'); -%>
+<%- include('../layout/footer'); -%>

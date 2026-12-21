@@ -1,0 +1,68 @@
+{
+  "single": [
+    {
+      "name": "GET /",
+      "avgMs": 13.6,
+      "maxMs": 16.5
+    },
+    {
+      "name": "GET /rooms (không lọc)",
+      "avgMs": 16,
+      "maxMs": 17.8
+    },
+    {
+      "name": "GET /rooms (lọc ngày + giá + số khách)",
+      "avgMs": 17.1,
+      "maxMs": 19.2
+    },
+    {
+      "name": "GET /rooms/:id (chi tiết)",
+      "avgMs": 14.2,
+      "maxMs": 15.7
+    },
+    {
+      "name": "POST /booking/available-rooms",
+      "avgMs": 12.9,
+      "maxMs": 13.6
+    },
+    {
+      "name": "POST /booking/submit (tạo đơn)",
+      "avgMs": 25.2,
+      "maxMs": 30.3
+    },
+    {
+      "name": "GET /admin/booking (danh sách đơn)",
+      "avgMs": 201.9,
+      "maxMs": 236.8
+    },
+    {
+      "name": "GET /admin/ (tổng quan, thống kê)",
+      "avgMs": 24,
+      "maxMs": 28.3
+    }
+  ],
+  "load": [
+    {
+      "title": "GET /rooms?checkIn&checkOut (tìm phòng trống, khách vãng lai)",
+      "connections": 50,
+      "durationS": 15,
+      "requests": 4045,
+      "reqPerSec": 269.7,
+      "latencyAvgMs": 184.2,
+      "latencyP99Ms": 246,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "title": "POST /booking/available-rooms (đã đăng nhập)",
+      "connections": 50,
+      "durationS": 15,
+      "requests": 9363,
+      "reqPerSec": 624.2,
+      "latencyAvgMs": 79.4,
+      "latencyP99Ms": 140,
+      "non2xx": 0,
+      "errors": 0
+    }
+  ]
+}

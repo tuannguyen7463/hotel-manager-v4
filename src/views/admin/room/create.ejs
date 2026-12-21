@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <meta name="description" content="Hotel Manager - Create Room" />
+    <meta name="author" content="Hotel Manager" />
+    <title>Thêm phòng - Hotelier</title>
+    <link href="/admin/css/styles.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="/admin/css/luxury.css" rel="stylesheet" />
+    <script
+      src="https://use.fontawesome.com/releases/v6.3.0/js/all.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+      $(document).ready(() => {
+        const imageFile = $("#imageFile");
+        imageFile.change(function (e) {
+          const imgURL = URL.createObjectURL(e.target.files[0]);
+          $("#imagePreview").attr("src", imgURL);
+          $("#imagePreview").css({ display: "block" });
+        });
+      });
+    </script>
+    <%- include('../../partials/brand-head'); -%>
+  </head>
+
+  <body class="sb-nav-fixed">
+    <%- include('../layout/header'); -%>
+
+    <div id="layoutSidenav">
+      <%- include('../layout/sidenav'); -%>
+      <div id="layoutSidenav_content">
+        <main>
+          <div class="container-fluid px-4">
+            <h1 class="mt-4">Quản lý phòng</h1>
+            <ol class="breadcrumb mb-4">
+              <li class="breadcrumb-item"><a href="/admin">Tổng quan</a></li>
+              <li class="breadcrumb-item active">
+                <a href="/admin/room">Phòng</a>
+              </li>
+            </ol>
+            <div class="row">
+              <div class="col-6 mx-auto">
+                <div>
+                  <h5 style="padding: 10px 0">Thêm phòng</h5>
+                  <% if (typeof error !== 'undefined') { %>
+                  <div class="alert alert-danger"><%= error %></div>
+                  <% } %>
+                  <form
+                    action="/admin/handle-create-room"
+                    method="post"
+                    enctype="multipart/form-data"
+                  >
+                    <div class="mb-3">
+                      <label class="form-label">Tên phòng</label>
+                      <input
+                        name="name"
+                        type="text"
+                        class="form-control"
+                        placeholder="Phòng 101"
+                        required
+                      />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Loại phòng</label>
+                      <select name="type" class="form-select" required>
+                        <option value="">Chọn loại phòng</option>
+                        <option value="Single">Single</option>
+                        <option value="Double">Double</option>
+                        <option value="Suite">Suite</option>
+                        <option value="Deluxe">Deluxe</option>
+                        <option value="Nhà nguyên căn">Nhà nguyên căn (thuê trọn căn)</option>
+                      </select>
+                    </div>
+                    <div class="row">
+                      <div class="mb-3 col-6">
+                        <label class="form-label">Giá mỗi đêm (đ)</label>
+                        <input
+                          name="price"
+                          type="number"
+                          class="form-control"
+                          placeholder="500000"
+                          required
+                        />
+                      </div>
+                      <div class="mb-3 col-6">
+                        <label class="form-label">Số khách tối đa</label>
+                        <input
+                          name="capacity"
+                          type="number"
+                          class="form-control"
+                          placeholder="2"
+                          value="2"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="amenities">Tiện ích (phân tách bằng dấu phẩy)</label>
+                      <input id="amenities" name="amenities" type="text" maxlength="500" class="form-control" placeholder="WiFi, Điều hòa, Bồn tắm, Ban công" />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Trạng thái</label>
+                      <select name="status" class="form-select" required>
+                        <option value="AVAILABLE" selected><%= statusName('AVAILABLE') %></option>
+                        <option value="BOOKED"><%= statusName('BOOKED') %></option>
+                        <option value="MAINTENANCE"><%= statusName('MAINTENANCE') %></option>
+                        <option value="CLEANING"><%= statusName('CLEANING') %></option>
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label for="formFile" class="form-label"
+                        >Ảnh phòng</label
+                      >
+                      <input
+                        name="image"
+                        class="form-control"
+                        type="file"
+                        id="imageFile"
+                        accept=".png, .jpg, .jpeg"
+                      />
+                    </div>
+                    <img
+                      style="max-height: 250px; display: none"
+                      alt="image preview"
+                      id="imagePreview"
+                    />
+                    <div class="mb-3">
+                      <label class="form-label">Mô tả</label>
+                      <textarea
+                        name="description"
+                        class="form-control"
+                        rows="3"
+                      ></textarea>
+                    </div>
+                    <div class="mb-3">
+                      <button type="submit" class="btn btn-warning">
+                        Thêm phòng
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+        <%- include('../layout/footer'); -%>
+      </div>
+    </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="/admin/js/scripts.js"></script>
+  </body>
+</html>

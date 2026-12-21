@@ -1,0 +1,76 @@
+<%- include('../layout/page-start', { pageTitle: 'Tri thức trợ lý' }); -%>
+<p class="text-muted mt-2">Trợ lý trên trang khách trả lời theo các mục dưới đây. Giá và phòng trống được lấy thẳng từ dữ liệu phòng nên không cần nhập ở đây.
+  <% if (ai) { %>Đã có khóa AI Gemini: AI đọc mọi mục đang bật rồi tự soạn câu trả lời. Đừng ghi thông tin nội bộ vào đây.<% } else { %>Chưa có khóa AI: trợ lý chọn mục có từ khóa khớp nhất với câu hỏi.<% } %></p>
+<% if (ai) { %><form method="post" action="/admin/knowledge/check-ai" class="mb-4"><button class="btn btn-sm btn-outline-primary">Kiểm tra kết nối AI</button></form><% } %>
+
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card mb-4">
+      <div class="card-header">Thử câu hỏi</div>
+      <div class="card-body">
+        <form method="get" action="/admin/knowledge">
+          <label class="form-label" for="q">Khách có thể hỏi</label>
+          <input class="form-control mb-2" id="q" name="q" maxlength="500" value="<%= q %>" placeholder="VD: có cho mang thú cưng không?" required>
+          <button class="btn btn-outline-primary w-100">Xem trợ lý trả lời</button>
+        </form>
+        <% if (result) { %>
+        <div class="border rounded p-3 mt-3" id="tryResult">
+          <div class="small mb-2"><% if (result.topic) { %>Dùng mục: <a href="/admin/knowledge?edit=<%= result.topic.id %>"><strong><%= result.topic.title %></strong></a><% } else if (result.rooms.length) { %>Trợ lý hiểu đây là yêu cầu tìm phòng.<% } else { %>Không có mục nào khớp.<% } %></div>
+          <div style="white-space:pre-line;overflow-wrap:anywhere"><%= result.text %></div>
+          <% if (result.rooms.length) { %><div class="small text-muted mt-1">Gợi ý: <%= result.rooms.join(', ') %></div><% } %>
+        </div>
+        <% if (ai) { %><div class="small text-muted mt-2">Đây là câu trả lời khi không dùng AI. AI sẽ diễn đạt khác.</div><% } %>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="card" id="form">
+      <div class="card-header"><%= editId ? 'Sửa mục' : 'Thêm mục mới' %></div>
+      <div class="card-body">
+        <% if (formError) { %><div class="alert alert-danger"><%= formError %></div><% } %>
+        <form method="post" action="/admin/knowledge/<%= editId ? editId + '/update' : 'create' %>">
+          <div class="mb-3"><label class="form-label" for="title">Tên mục *</label><input class="form-control" id="title" name="title" required minlength="2" maxlength="120" value="<%= form.title %>" placeholder="VD: Mang thú cưng"></div>
+          <div class="mb-3"><label class="form-label" for="keywords">Từ khóa *</label><textarea class="form-control" id="keywords" name="keywords" rows="3" required maxlength="1000" placeholder="VD: thú cưng, mang chó, mang mèo"><%= form.keywords %></textarea>
+            <div class="form-text">Cách nhau bằng dấu phẩy, viết có dấu. Nên dùng cụm từ khách hay gõ.</div></div>
+          <div class="mb-3"><label class="form-label" for="answer">Câu trả lời *</label><textarea class="form-control" id="answer" name="answer" rows="5" required minlength="5" maxlength="1000"><%= form.answer %></textarea></div>
+          <fieldset class="mb-3"><legend class="form-label fs-6">Nút kèm theo</legend>
+            <% const _on = splitList(form.links); pages.forEach(function (p, i) { %>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="lk<%= i %>" name="links" value="<%= p.href %>" <%= _on.includes(p.href) ? 'checked' : '' %>><label class="form-check-label" for="lk<%= i %>"><%= p.label %></label></div>
+            <% }) %>
+          </fieldset>
+          <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="isActive" name="isActive" value="1" <%= form.isActive ? 'checked' : '' %>><label class="form-check-label" for="isActive">Cho trợ lý dùng mục này</label></div>
+          <button class="btn btn-primary w-100" type="submit"><%= editId ? 'Lưu thay đổi' : 'Thêm mục' %></button>
+          <% if (editId) { %><a class="btn btn-link w-100 mt-1" href="/admin/knowledge">Thôi sửa</a><% } %>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex flex-wrap gap-2 align-items-center"><span class="me-auto">Các mục (<%= entries.filter(function (e) { return e.isActive; }).length %>/<%= entries.length %> đang bật)</span>
+        <form method="post" action="/admin/knowledge/restore"><button class="btn btn-sm btn-outline-light" title="Thêm lại các mục mẫu đã xóa, không thay đổi mục đang có">Thêm lại mục mẫu đã xóa</button></form></div>
+      <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr><th>Mục</th><th>Câu trả lời</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody>
+            <% if (!entries.length) { %><tr><td colspan="4" class="text-center text-muted">Chưa có mục nào.</td></tr><% } %>
+            <% entries.forEach(function (e) { %>
+            <tr>
+              <td style="min-width:170px"><strong><%= e.title %></strong><div class="small text-muted" style="overflow-wrap:anywhere"><%= e.keywords %></div></td>
+              <td class="small" style="min-width:220px"><div style="white-space:pre-line;overflow-wrap:anywhere"><%= e.answer %></div><% if (topicLinks(e).length) { %><div class="text-muted mt-1">Nút: <%= topicLinks(e).map(function (l) { return l.label; }).join(', ') %></div><% } %></td>
+              <td><span class="badge bg-<%= e.isActive ? 'success' : 'secondary' %>"><%= e.isActive ? 'Đang bật' : 'Đã tắt' %></span></td>
+              <td><div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-primary" href="/admin/knowledge?edit=<%= e.id %>#form">Sửa</a>
+                <form method="post" action="/admin/knowledge/<%= e.id %>/toggle"><button class="btn btn-sm btn-outline-secondary"><%= e.isActive ? 'Tắt' : 'Bật' %></button></form>
+                <form method="post" action="/admin/knowledge/<%= e.id %>/delete" data-confirm="Xóa hẳn mục này? Nếu chỉ muốn tạm ngừng, hãy bấm Tắt."><button class="btn btn-sm btn-outline-danger">Xóa</button></form>
+              </div></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../layout/page-end'); -%>

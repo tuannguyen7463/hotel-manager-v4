@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Quản trị' %> - Hotelier Admin</title>
+    <link href="/admin/css/styles.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="/admin/css/luxury.css" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <%- include('../../partials/brand-head'); -%>
+  </head>
+  <body class="sb-nav-fixed">
+    <%- include('header'); -%>
+    <div id="layoutSidenav">
+      <%- include('sidenav'); -%>
+      <div id="layoutSidenav_content">
+        <main>
+          <div class="container-fluid px-4">
+            <h1 class="mt-4"><%= typeof pageTitle !== 'undefined' ? pageTitle : '' %></h1>
+            <% if (typeof success_msg !== 'undefined' && success_msg.length) { %><div class="alert alert-success mt-3" data-flash="success"><%= success_msg[0] %></div><% } %>
+            <% if (typeof error_msg !== 'undefined' && error_msg.length) { %><div class="alert alert-danger mt-3" data-flash="error"><%= error_msg[0] %></div><% } %>

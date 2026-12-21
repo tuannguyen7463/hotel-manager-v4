@@ -1,0 +1,39 @@
+<%- include('../layout/page-start', { pageTitle: 'Dọn phòng & bảo trì' }); -%>
+<% const _d = function (v) { return new Date(v).toLocaleDateString('vi-VN', { timeZone: 'UTC' }); };
+   const _badge = { AVAILABLE: 'success', BOOKED: 'primary', CLEANING: 'warning text-dark', MAINTENANCE: 'danger' };
+   const _groups = [['Chưa sẵn sàng', rooms.filter(function (r) { return r.notReady; }).sort(function (a, b) { return Number(b.arrivesToday) - Number(a.arrivesToday); })], ['Các phòng còn lại', rooms.filter(function (r) { return !r.notReady; })]]; %>
+<p class="text-muted mt-2">Khách trả phòng xong, phòng tự chuyển sang Chờ dọn. Trong lúc đó phòng không nhận khách cho hôm nay và không bấm nhận phòng được, nhưng khách vẫn đặt được các ngày sau.</p>
+<% _groups.forEach(function (g) { %>
+<div class="card mb-4">
+  <div class="card-header"><%= g[0] %> (<%= g[1].length %>)</div>
+  <div class="card-body table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Phòng</th><th>Trạng thái</th><th>Khách</th><th>Sự cố</th><th>Thao tác</th></tr></thead>
+      <tbody>
+      <% if (!g[1].length) { %><tr><td colspan="5" class="text-center text-muted">Không có phòng nào.</td></tr><% } %>
+      <% g[1].forEach(function (r) { %>
+        <tr>
+          <td><strong><%= r.name %></strong><div class="small text-muted"><%= r.type %></div></td>
+          <td><span class="badge bg-<%= _badge[r.status] %>"><%= statusLabel[r.status] %></span><% if (r.notReady && r.notReadySince) { %><div class="small text-muted">từ <%= new Date(r.notReadySince).toLocaleString('vi-VN') %></div><% } %></td>
+          <td class="small">
+            <% if (r.inHouse) { %><div>Đang ở: <%= r.inHouse.guestName %>, trả phòng <%= _d(r.inHouse.checkOutDate) %></div><% } %>
+            <% if (r.next) { %><div>Sắp tới: <%= r.next.guestName %>, nhận phòng <%= _d(r.next.checkInDate) %><% if (r.notReady && r.arrivesToday) { %> <span class="badge bg-danger">Cần gấp</span><% } %></div><% } %>
+            <% if (!r.inHouse && !r.next) { %><span class="text-muted">Chưa có đơn</span><% } %>
+          </td>
+          <td class="small"><% if (r.incidents.length) { %><a href="/admin/incident"><%= r.incidents.map(function (i) { return categoryLabel(i.category); }).join(', ') %></a><% } else { %><span class="text-muted">Không có</span><% } %></td>
+          <td>
+            <form method="post" action="/admin/housekeeping/<%= r.id %>" class="d-flex flex-wrap gap-2">
+              <% if (r.status === 'CLEANING') { %><button class="btn btn-sm btn-success" name="action" value="READY">Đã dọn xong</button><% } %>
+              <% if (r.status === 'MAINTENANCE') { %><button class="btn btn-sm btn-success" name="action" value="READY">Đã sửa xong</button><% } %>
+              <% if (r.status !== 'CLEANING') { %><button class="btn btn-sm btn-outline-primary" name="action" value="CLEANING">Cần dọn</button><% } %>
+              <% if (r.status !== 'MAINTENANCE') { %><button class="btn btn-sm btn-outline-danger" name="action" value="MAINTENANCE">Bảo trì</button><% } %>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% }) %>
+<%- include('../layout/page-end'); -%>

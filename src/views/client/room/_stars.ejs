@@ -1,0 +1,1 @@
+<% const _v = Math.round((typeof value !== 'undefined' ? value : 0) * 2) / 2; for (let i = 1; i <= 5; i++) { %><small class="fa<%= i <= _v ? 's' : (i - 0.5 === _v ? 's' : 'r') %> fa-star<%= i - 0.5 === _v ? '-half-alt' : '' %> text-primary"></small><% } %>

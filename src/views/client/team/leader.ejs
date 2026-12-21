@@ -1,0 +1,89 @@
+<%
+  // ====== SỬA THÔNG TIN Ở ĐÂY ======
+  // Mục để trống ('' hoặc []) sẽ tự ẩn trên trang.
+  const p = {
+    name: 'Anh Tuấn',
+    role: 'Leader',
+    photo: '/client/img/team-leader.jpg',
+    tagline: 'Trưởng nhóm 22, dự án Hotel Manager',
+    bio: '',      // Giới thiệu ngắn về bản thân
+    phone: '',    // Số điện thoại
+    facebook: '', // Đường dẫn đầy đủ, bắt đầu bằng https://
+    github: '',   // Đường dẫn đầy đủ, bắt đầu bằng https://
+    skills: [],   // Ví dụ: ['Quản lý dự án', 'Kiểm thử']
+    email: 'trananhquyly@gmail.com',
+    info: [
+      ['Nhóm', 'Nhóm 22'],
+      ['Học phần', 'IT6085 – Đảm bảo chất lượng phần mềm'],
+      ['Dự án', 'Hotel Manager – website đặt phòng khách sạn'],
+      ['Ghi công trên website', 'Chỉnh sửa bảo trì bởi Vũ Tuấn'],
+    ],
+    duties: [
+      ['fa-users', 'Trưởng nhóm', 'Dẫn dắt nhóm và quản lý dự án.'],
+      ['fa-tools', 'Bảo trì website', 'Chỉnh sửa và bảo trì website Hotel Manager.'],
+      ['fa-check-circle', 'Đảm bảo chất lượng', 'Tham gia đảm bảo chất lượng phần mềm của dự án.'],
+    ],
+  };
+  // ====== HẾT PHẦN THÔNG TIN ======
+%>
+<%- include('../layout/header'); -%>
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container" style="max-width: 1000px">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="/team">Về chúng tôi</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= p.name %></li>
+      </ol>
+    </nav>
+
+    <div class="row g-5 align-items-start">
+      <div class="col-md-5">
+        <img src="<%= p.photo %>" alt="Ảnh <%= p.name %>" class="w-100 rounded shadow" style="height:380px;object-fit:cover;object-position:center 25%">
+      </div>
+      <div class="col-md-7">
+        <small class="text-primary fw-bold text-uppercase"><%= p.role %></small>
+        <h1 class="mb-2"><%= p.name %></h1>
+        <p class="lead mb-4"><%= p.tagline %></p>
+        <% if (p.bio) { %><p class="mb-4"><%= p.bio %></p><% } %>
+
+        <dl class="row mb-4">
+          <% p.info.forEach(function (row) { %>
+          <dt class="col-sm-4"><%= row[0] %></dt>
+          <dd class="col-sm-8"><%= row[1] %></dd>
+          <% }) %>
+          <% if (p.phone) { %>
+          <dt class="col-sm-4">Điện thoại</dt>
+          <dd class="col-sm-8"><%= p.phone %></dd>
+          <% } %>
+          <% if (p.email) { %>
+          <dt class="col-sm-4">Email</dt>
+          <dd class="col-sm-8"><a href="mailto:<%= p.email %>"><%= p.email %></a></dd>
+          <% } %>
+        </dl>
+
+        <% if (p.skills.length) { %>
+        <p class="mb-4"><% p.skills.forEach(function (s) { %><span class="badge bg-primary me-2 mb-2"><%= s %></span><% }) %></p>
+        <% } %>
+        <% if (p.facebook) { %><a class="btn btn-outline-primary me-2" href="<%= p.facebook %>" target="_blank" rel="noopener"><i class="fab fa-facebook-f me-2"></i>Facebook</a><% } %>
+        <% if (p.github) { %><a class="btn btn-outline-primary" href="<%= p.github %>" target="_blank" rel="noopener"><i class="fab fa-github me-2"></i>GitHub</a><% } %>
+      </div>
+    </div>
+
+    <h3 class="mt-5 mb-4">Vai trò trong dự án</h3>
+    <div class="row g-4">
+      <% p.duties.forEach(function (d) { %>
+      <div class="col-md-4">
+        <div class="rounded shadow h-100 p-4">
+          <i class="fa <%= d[0] %> fa-2x text-primary mb-3"></i>
+          <h5><%= d[1] %></h5>
+          <p class="mb-0"><%= d[2] %></p>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <a class="btn btn-primary mt-5" href="/team"><i class="fa fa-arrow-left me-2"></i>Về trang đội ngũ</a>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

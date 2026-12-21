@@ -1,0 +1,55 @@
+/* Phần chung của giao diện theo mùa. Màu riêng từng mùa nằm ở <key>.css (biến --ss-*) */
+body { background: var(--ss-bg, #fff); }
+.brand img { content: var(--ss-mark); }
+
+/* Ảnh đầu trang vẫn là ảnh khách sạn; ảnh thật của mùa nằm ở hàng nhỏ dưới ô tìm phòng */
+#header-carousel .season-slide img { object-fit: cover; }
+.season-slide .ss-kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 99px; background: var(--ss-main); color: #fff; font-weight: 600; font-size: .95rem; margin-bottom: 14px; }
+
+/* Băng chúc mừng đầu trang */
+.season-bar { position: relative; z-index: 1031; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+  padding: 9px 48px; color: #fff; font-size: .92rem; font-weight: 500; text-align: center;
+  background: radial-gradient(circle at 12% 50%, rgba(255, 255, 255, .14) 0 2px, transparent 3px) 0 0 / 34px 34px, linear-gradient(90deg, var(--ss-dark), var(--ss-main) 50%, var(--ss-dark)); }
+.season-bar .sb-ic { color: var(--ss-accent); }
+.season-bar a.sb-go { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 99px; background: var(--ss-accent); color: var(--ss-ink); font-weight: 700; font-size: .85rem; text-decoration: none; white-space: nowrap; }
+.season-bar a.sb-go:hover { background: #fff; }
+.season-bar .sb-x { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 1.2rem; line-height: 1; }
+.season-bar .sb-x:hover, .season-bar .sb-x:focus-visible { background: rgba(255, 255, 255, .18); }
+
+/* Dải trang trí dưới đầu trang (mỗi mùa tự vẽ bằng --ss-garland) */
+@media (min-width: 992px) { .site-header { position: relative; z-index: 1030; } }
+.site-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 14px; pointer-events: none; z-index: 2; background: var(--ss-garland); animation: ss-twinkle 1.6s ease-in-out infinite alternate; }
+@keyframes ss-twinkle { from { filter: brightness(.8); } to { filter: brightness(1.25) drop-shadow(0 0 3px rgba(255, 215, 122, .7)); } }
+
+/* Màu nhấn của mùa; nút chính vẫn vàng thương hiệu */
+.section-title.text-primary, .section-title .text-primary, h1 .text-primary, h2 .text-primary { color: var(--ss-main) !important; }
+.section-title::before, .section-title::after { background: var(--ss-main) !important; }
+.carousel-caption h1 .text-primary, .page-header .text-primary { color: var(--ss-accent) !important; }
+.navbar-dark .navbar-nav .nav-link.active, .navbar-dark .navbar-nav .nav-link:hover { color: var(--ss-nav) !important; }
+.navbar-dark .navbar-nav .nav-link.active::after { background: var(--ss-nav) !important; }
+.mobile-nav a.active, .mobile-nav a.active i { color: var(--ss-main) !important; }
+.room-item, .service-item { border-top: 3px solid var(--ss-main); }
+.footer { border-top: 6px solid transparent; border-image: var(--ss-footer) 6; }
+
+.season-photos .sp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.season-photos .sp-head h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin: 0; }
+.season-photos .sp-head p { margin: 4px 0 0; }
+.season-photos .sp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.season-photos figure { margin: 0; position: relative; border-radius: 16px; overflow: hidden; background: #0f172b; aspect-ratio: 4 / 3; box-shadow: 0 8px 24px rgba(15, 23, 43, .12); }
+.season-photos figure img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.season-photos figure:hover img { transform: scale(1.05); }
+.season-photos figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 10px; color: #fff; font-weight: 600; font-size: .95rem; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); }
+.season-photos figcaption small { display: block; font-weight: 400; font-size: .72rem; opacity: .8; }
+.season-photos figcaption small a { color: inherit; }
+.season-fx { position: fixed; inset: 0; z-index: 1029; pointer-events: none; }
+
+@media (max-width: 767.98px) {
+  .season-bar { padding: 8px 44px 8px 14px; font-size: .82rem; gap: 8px; justify-content: flex-start; text-align: left; }
+  .season-bar .sb-ic { display: none; }
+  .season-bar a.sb-go { padding: 3px 11px; font-size: .78rem; }
+  .season-photos .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .season-photos figcaption { font-size: .82rem; padding: 24px 10px 8px; }
+  .site-header::after { bottom: 0; height: 10px; background-size: 72px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .site-header::after { animation: none; } }
+@media print { .season-bar, .season-fx { display: none !important; } }

@@ -1,0 +1,36 @@
+<%- include('../layout/header'); -%>
+<% const _inv = (f) => form.errorField === f ? 'is-invalid' : ''; %>
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container">
+    <div class="text-center">
+      <h6 class="section-title text-center text-primary text-uppercase">Liên hệ</h6>
+      <h1 class="mb-4">Liên hệ với <span class="text-primary text-uppercase">chúng tôi</span></h1>
+    </div>
+    <% if (typeof success_msg !== 'undefined' && success_msg.length) { %><div class="alert alert-success" data-flash="success"><%= success_msg[0] %></div><% } %>
+    <% if (typeof error_msg !== 'undefined' && error_msg.length) { %><div class="alert alert-danger" data-flash="error"><%= error_msg[0] %></div><% } %>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="bg-light rounded p-4 h-100">
+          <h5 class="mb-3">Thông tin liên hệ</h5>
+          <p><i class="fa fa-map-marker-alt text-primary me-2"></i>Đại học Công Nghiệp Hà Nội</p>
+          <p><i class="fa fa-phone-alt text-primary me-2"></i>+012 231 222</p>
+          <p><i class="fa fa-envelope text-primary me-2"></i>trananhquyly@gmail.com</p>
+          <p class="mb-0"><i class="far fa-clock text-primary me-2"></i>Lễ tân 24/7</p>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <form method="post" action="/contact" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6"><div class="form-floating"><input class="form-control <%= _inv('name') %>" id="name" name="name" maxlength="100" required value="<%= form.name || (typeof user !== 'undefined' && user ? user.fullName || '' : '') %>" placeholder="Họ tên"><label for="name">Họ và tên *</label></div></div>
+            <div class="col-md-6"><div class="form-floating"><input type="email" class="form-control <%= _inv('email') %>" id="email" name="email" maxlength="255" required value="<%= form.email || (typeof user !== 'undefined' && user ? user.username || '' : '') %>" placeholder="Email"><label for="email">Email *</label></div></div>
+            <div class="col-md-6"><div class="form-floating"><input class="form-control <%= _inv('phone') %>" id="phone" name="phone" maxlength="20" value="<%= form.phone || '' %>" placeholder="SĐT"><label for="phone">Số điện thoại</label></div></div>
+            <div class="col-md-6"><div class="form-floating"><input class="form-control <%= _inv('subject') %>" id="subject" name="subject" maxlength="150" required value="<%= form.subject || '' %>" placeholder="Tiêu đề"><label for="subject">Tiêu đề *</label></div></div>
+            <div class="col-12"><div class="form-floating"><textarea class="form-control <%= _inv('message') %>" id="message" name="message" maxlength="3000" style="height:160px" required placeholder="Nội dung"><%= form.message || '' %></textarea><label for="message">Nội dung (tối thiểu 10 ký tự) *</label></div></div>
+            <div class="col-12"><button class="btn btn-primary w-100 py-3" type="submit">Gửi liên hệ</button></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

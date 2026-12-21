@@ -1,0 +1,7 @@
+/* Giáng sinh: đỏ, xanh thông, nền xanh băng để thấy tuyết rơi */
+:root { --ss-main: #c8102e; --ss-dark: #8f0b20; --ss-accent: #ffd77a; --ss-ink: #4a0711; --ss-nav: #ff8a96;
+  --ss-mark: url("/shared/season/noel-mark.svg");
+  --ss-garland: radial-gradient(circle at 50% 9px, #ff4d5e 0 4px, transparent 5px) 0 0 / 72px 14px repeat-x, radial-gradient(circle at 50% 9px, #ffd77a 0 4px, transparent 5px) 24px 0 / 72px 14px repeat-x, radial-gradient(circle at 50% 9px, #4ade80 0 4px, transparent 5px) 48px 0 / 72px 14px repeat-x, radial-gradient(ellipse 40px 6px at 50% 0, transparent 5px, rgba(15, 107, 62, .9) 5.5px 6.5px, transparent 7px) 0 0 / 24px 14px repeat-x;
+  --ss-footer: repeating-linear-gradient(135deg, #c8102e 0 14px, #fff 14px 28px);
+  --ss-bg: #d6e4f2; }
+.bg-light { background: rgba(255, 255, 255, .55) !important; }

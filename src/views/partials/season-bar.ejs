@@ -1,0 +1,10 @@
+<%# Băng chúc mừng đầu trang và hiệu ứng của mùa đang bật %>
+<% if (typeof season !== 'undefined' && season) { %>
+<div class="season-bar" role="region" aria-label="<%= season.name %>" data-v="<%= season.greeting.length %>">
+  <i class="fa <%= season.icon %> sb-ic" aria-hidden="true"></i>
+  <span><%= season.greeting %></span>
+  <a class="sb-go" href="<%= season.linkHref %>"><%= season.linkLabel %> <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+  <button type="button" class="sb-x" aria-label="Ẩn lời chào">&times;</button>
+</div>
+<script src="/shared/season/season.js" data-key="<%= season.key %>" data-effects="<%= season.effects ? '1' : '' %>" defer></script>
+<% } %>

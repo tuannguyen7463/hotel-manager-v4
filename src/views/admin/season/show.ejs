@@ -1,0 +1,121 @@
+<%- include('../layout/page-start', { pageTitle: 'Giao diện theo mùa' }); -%>
+<p class="text-muted mt-2">Trang khách tự đổi giao diện theo mùa và ngày lễ: logo, ảnh lớn đầu trang, màu nền, băng chúc mừng và hiệu ứng. Ngày lặp lại hằng năm. Trang quản trị không đổi.</p>
+
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card mb-4" id="now">
+      <div class="card-header">Đang dùng trên trang khách</div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="ss-dot <%= active ? 'on' : '' %>"><i class="fa <%= active ? active.icon : 'fa-hotel' %>"></i></span>
+          <div><div class="fs-5 fw-semibold"><%= active ? active.name : 'Giao diện thường' %></div>
+            <div class="small text-muted">Hôm nay <%= today %> (giờ Việt Nam)</div></div>
+        </div>
+        <div class="small text-muted mb-2">Xem thử trong tab mới, không ảnh hưởng khách:</div>
+        <div class="d-flex flex-wrap gap-2">
+          <% themes.filter(function (t) { return t.ready; }).forEach(function (t) { %>
+          <a class="btn btn-sm btn-outline-primary" href="/?season=<%= t.key %>" target="_blank" rel="noopener"><i class="fa <%= t.icon %> me-1"></i><%= t.name %></a>
+          <% }) %>
+          <a class="btn btn-sm btn-outline-secondary" href="/?season=none" target="_blank" rel="noopener">Giao diện thường</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">Cách chọn giao diện</div>
+      <div class="card-body">
+        <form method="post" action="/admin/season/mode">
+          <div class="form-check mb-2"><input class="form-check-input" type="radio" name="mode" id="m-auto" value="auto" <%= mode === 'auto' ? 'checked' : '' %>>
+            <label class="form-check-label" for="m-auto"><strong>Tự đổi theo ngày</strong><span class="d-block small text-muted">Dùng giao diện của mùa có ngày hôm nay và đang bật tự động.</span></label></div>
+          <% themes.filter(function (t) { return t.ready; }).forEach(function (t) { %>
+          <div class="form-check mb-2"><input class="form-check-input" type="radio" name="mode" id="m-<%= t.key %>" value="force:<%= t.key %>" <%= mode === 'force:' + t.key ? 'checked' : '' %>>
+            <label class="form-check-label" for="m-<%= t.key %>"><strong>Luôn dùng <%= t.name %></strong><span class="d-block small text-muted">Bỏ qua ngày, dùng đến khi bạn đổi lại.</span></label></div>
+          <% }) %>
+          <div class="form-check mb-3"><input class="form-check-input" type="radio" name="mode" id="m-off" value="off" <%= mode === 'off' ? 'checked' : '' %>>
+            <label class="form-check-label" for="m-off"><strong>Tắt</strong><span class="d-block small text-muted">Luôn dùng giao diện thường.</span></label></div>
+          <button class="btn btn-primary w-100" type="submit">Lưu cách chọn</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-8">
+    <% themes.forEach(function (t) {
+         const editing = editKey === t.key && form;
+         const v = editing ? form : { start: showDayMonth(t.startMd), end: showDayMonth(t.endMd), greeting: t.greeting, heroTitle: t.heroTitle, linkLabel: t.linkLabel, linkHref: t.linkHref, isEnabled: t.isEnabled ? '1' : '', effects: t.effects ? '1' : '' };
+         const inv = function (f) { return editing && errorField === f ? 'is-invalid' : ''; };
+         const isOn = function (x) { return x === '1' || x === 'on' || (Array.isArray(x) && x.indexOf('1') >= 0); };
+    %>
+    <div class="card mb-4 <%= t.ready ? '' : 'ss-soon' %>" id="season-<%= t.key %>">
+      <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <span class="me-auto"><i class="fa <%= t.icon %> me-2"></i><%= t.name %></span>
+        <% if (!t.ready) { %><span class="st">Sắp có</span>
+        <% } else if (active && active.key === t.key) { %><span class="st ok">Đang dùng</span>
+        <% } else if (t.isEnabled) { %><span class="st info">Tự bật <%= showDayMonth(t.startMd) %> – <%= showDayMonth(t.endMd) %></span>
+        <% } else { %><span class="st warn">Không tự bật</span><% } %>
+      </div>
+      <div class="card-body">
+        <% if (!t.ready) { %>
+        <p class="mb-1">Giao diện này đang được làm. Dự kiến dùng từ <%= showDayMonth(t.startMd) %> đến <%= showDayMonth(t.endMd) %>, hiệu ứng: <%= t.effectName.toLowerCase() %>.</p>
+        <% if (t.note) { %><p class="small text-muted mb-0"><%= t.note %></p><% } %>
+        <% } else { %>
+        <% if (editing && formError) { %><div class="alert alert-danger" data-flash="error"><%= formError %></div><% } %>
+        <form method="post" action="/admin/season/<%= t.key %>" enctype="multipart/form-data" novalidate>
+          <div class="row g-3">
+            <div class="col-6 col-md-3"><label class="form-label" for="<%= t.key %>-start">Từ ngày</label>
+              <input class="form-control <%= inv('start') %>" id="<%= t.key %>-start" name="start" value="<%= v.start %>" placeholder="15/12" inputmode="numeric" maxlength="5" required></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="<%= t.key %>-end">Đến ngày</label>
+              <input class="form-control <%= inv('end') %>" id="<%= t.key %>-end" name="end" value="<%= v.end %>" placeholder="26/12" inputmode="numeric" maxlength="5" required></div>
+            <div class="col-md-6 d-flex flex-column justify-content-end gap-1">
+              <div class="form-check"><input type="hidden" name="isEnabled" value=""><input class="form-check-input" type="checkbox" id="<%= t.key %>-on" name="isEnabled" value="1" <%= isOn(v.isEnabled) ? 'checked' : '' %>><label class="form-check-label" for="<%= t.key %>-on">Tự bật trong khoảng ngày này</label></div>
+              <div class="form-check"><input type="hidden" name="effects" value=""><input class="form-check-input" type="checkbox" id="<%= t.key %>-fx" name="effects" value="1" <%= isOn(v.effects) ? 'checked' : '' %>><label class="form-check-label" for="<%= t.key %>-fx">Hiệu ứng <%= t.effectName.toLowerCase() %></label></div>
+            </div>
+            <div class="col-12"><label class="form-label" for="<%= t.key %>-greeting">Lời chào trên băng đầu trang</label>
+              <input class="form-control <%= inv('greeting') %>" id="<%= t.key %>-greeting" name="greeting" value="<%= v.greeting %>" maxlength="200" required></div>
+            <div class="col-12"><label class="form-label">Ảnh lớn đầu trang chủ</label>
+              <div class="ss-hero">
+                <img src="<%= t.heroUrl %>" alt="Ảnh <%= t.name %>" loading="lazy">
+                <div class="flex-grow-1">
+                  <label class="form-label small mb-1" for="<%= t.key %>-hero">Dòng chữ lớn trên ảnh</label>
+                  <input class="form-control <%= inv('heroTitle') %>" id="<%= t.key %>-hero" name="heroTitle" value="<%= v.heroTitle %>" maxlength="120" required>
+                  <label class="form-label small mb-1 mt-2" for="<%= t.key %>-img">Đổi ảnh (PNG hoặc JPG, tối đa 3MB, nên ngang 1920×900)</label>
+                  <input class="form-control" type="file" id="<%= t.key %>-img" name="heroImage" accept="image/png,image/jpeg">
+                  <% if (t.heroImage) { %><div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="<%= t.key %>-rm" name="removeHero" value="1"><label class="form-check-label" for="<%= t.key %>-rm">Bỏ ảnh đã tải, dùng lại ảnh khách sạn</label></div>
+                  <% } else { %><div class="form-text">Đang dùng ảnh khách sạn. Ảnh tải lên sẽ thay ảnh này khi đang ở mùa này.</div><% } %>
+                </div>
+              </div></div>
+            <div class="col-12"><span class="form-label d-block">Ảnh thật của mùa (hiện thành một hàng nhỏ dưới ô tìm phòng)</span>
+              <div class="ss-photos"><% t.photos.forEach(function (p) { %><img src="<%= p.src %>" alt="<%= p.caption %>" title="<%= p.caption %>" loading="lazy"><% }) %></div></div>
+            <div class="col-md-6"><label class="form-label" for="<%= t.key %>-label">Chữ trên nút</label>
+              <input class="form-control <%= inv('linkLabel') %>" id="<%= t.key %>-label" name="linkLabel" value="<%= v.linkLabel %>" maxlength="40" required></div>
+            <div class="col-md-6"><label class="form-label" for="<%= t.key %>-href">Nút dẫn tới</label>
+              <select class="form-select <%= inv('linkHref') %>" id="<%= t.key %>-href" name="linkHref">
+                <% links.forEach(function (l) { %><option value="<%= l.href %>" <%= v.linkHref === l.href ? 'selected' : '' %>><%= l.label %></option><% }) %>
+              </select></div>
+          </div>
+          <div class="form-text mt-2">Ngày ghi dạng ngày/tháng. Khoảng ngày có thể vắt qua năm mới, ví dụ 20/12 đến 05/01.</div>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <button class="btn btn-primary" type="submit">Lưu <%= t.name %></button>
+            <a class="btn btn-outline-primary" href="/?season=<%= t.key %>" target="_blank" rel="noopener">Xem thử</a>
+          </div>
+        </form>
+        <form method="post" action="/admin/season/<%= t.key %>/reset" class="mt-2" data-confirm="Đưa giao diện <%= t.name %> về ngày, lời chào và hiệu ứng mặc định?">
+          <button class="btn btn-link btn-sm px-0" type="submit">Về mặc định</button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</div>
+<style>
+  .ss-dot { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; background: #eef0f4; color: #6b7280; }
+  .ss-dot.on { background: #fdecec; color: #b3261e; }
+  .ss-soon { opacity: .75; }
+  .ss-hero { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .ss-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 520px; }
+  .ss-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+  .ss-hero img { width: 240px; max-width: 100%; aspect-ratio: 16 / 7.5; object-fit: cover; border-radius: 12px; border: 1px solid #e5e7eb; }
+  .ss-soon .card-body { background: repeating-linear-gradient(135deg, transparent 0 12px, rgba(15, 23, 43, .025) 12px 24px); }
+</style>
+<%- include('../layout/page-end'); -%>

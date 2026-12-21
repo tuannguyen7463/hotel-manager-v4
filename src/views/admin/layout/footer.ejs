@@ -1,0 +1,24 @@
+<!-- Toastr JS -->
+
+<% if (typeof toast_msg !== 'undefined' && toast_msg.length) { %><div data-flash="success" hidden><%= toast_msg[0] %></div><% } %>
+<footer class="py-4 lx-footer mt-auto">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between small">
+      <div class="text-muted">&copy; Hotelier &middot; Hà Nguyễn</div>
+      <div>
+        <a href="/" target="_blank">Trang khách sạn</a>
+        &middot;
+        <a href="/rooms" target="_blank">Danh sách phòng</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- Toastr JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<!-- ============ src/views/admin/layout/toast-script.ejs ============ -->
+<!-- Thêm file này vào layout/footer.ejs hoặc layout/header.ejs -->
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Bảng dạng thẻ trên điện thoại -->
+<script src="/shared/mobile-table.js"></script>

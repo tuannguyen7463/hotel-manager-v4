@@ -1,0 +1,59 @@
+<%- include('../layout/page-start', { pageTitle: 'Dịch vụ khách sạn' }); -%>
+<% const e = editing || {}; const _cat = (k) => (categories.find(function (c) { return c.key === k; }) || { label: k }).label; %>
+<div class="row g-4 mt-1">
+  <div class="col-xl-4">
+    <div class="card">
+      <div class="card-header"><i class="fas <%= editing ? 'fa-pen' : 'fa-plus' %> me-1"></i><%= editing ? 'Sửa dịch vụ #' + e.id : 'Thêm dịch vụ' %></div>
+      <div class="card-body">
+        <form method="post" action="/admin/service/save" enctype="multipart/form-data">
+          <% if (editing) { %><input type="hidden" name="id" value="<%= e.id %>"><% } %>
+          <div class="mb-2"><label class="form-label" for="name">Tên dịch vụ *</label><input class="form-control" id="name" name="name" required maxlength="100" value="<%= e.name || '' %>"></div>
+          <div class="mb-2"><label class="form-label" for="category">Nhóm *</label>
+            <select class="form-select" id="category" name="category">
+              <% categories.forEach(function (c) { %><option value="<%= c.key %>" <%= e.category === c.key ? 'selected' : '' %>><%= c.label %></option><% }) %>
+            </select></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label" for="price">Giá (đ) *</label><input class="form-control" id="price" name="price" type="number" min="0" required value="<%= e.price !== undefined ? e.price : '' %>"></div>
+            <div class="col-6"><label class="form-label" for="unit">Đơn vị tính</label><input class="form-control" id="unit" name="unit" maxlength="30" value="<%= e.unit || 'lượt' %>"></div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-8"><label class="form-label" for="openHours">Giờ phục vụ</label><input class="form-control" id="openHours" name="openHours" maxlength="100" value="<%= e.openHours || '' %>"></div>
+            <div class="col-4"><label class="form-label" for="sortOrder">Thứ tự</label><input class="form-control" id="sortOrder" name="sortOrder" type="number" min="0" max="999" value="<%= e.sortOrder || 0 %>"></div>
+          </div>
+          <div class="mb-2"><label class="form-label" for="shortDesc">Mô tả ngắn</label><input class="form-control" id="shortDesc" name="shortDesc" maxlength="255" value="<%= e.shortDesc || '' %>"></div>
+          <div class="mb-2"><label class="form-label" for="description">Mô tả chi tiết</label><textarea class="form-control" id="description" name="description" rows="3"><%= e.description || '' %></textarea></div>
+          <div class="mb-3"><label class="form-label" for="image">Ảnh (PNG/JPG, ≤ 3MB)</label><input class="form-control" id="image" name="image" type="file" accept="image/png,image/jpeg"></div>
+          <button class="btn btn-primary w-100" type="submit"><%= editing ? 'Lưu thay đổi' : 'Thêm dịch vụ' %></button>
+          <% if (editing) { %><a class="btn btn-link w-100" href="/admin/service">Hủy sửa</a><% } %>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between"><span><i class="fas fa-concierge-bell me-1"></i>Danh sách dịch vụ (<%= services.length %>)</span><a href="/admin/service-order">Yêu cầu dịch vụ của khách →</a></div>
+      <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr><th>Dịch vụ</th><th>Nhóm</th><th class="text-end">Giá</th><th>Yêu cầu</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody>
+          <% services.forEach(function (s) { %>
+            <tr>
+              <td><strong><%= s.name %></strong><div class="small text-muted"><%= s.openHours || '' %></div></td>
+              <td class="small"><%= _cat(s.category) %></td>
+              <td class="text-end"><%= s.price === 0 ? 'Miễn phí' : s.price.toLocaleString('vi-VN') + 'đ/' + s.unit %></td>
+              <td><%= s._count.bookingServices %></td>
+              <td><span class="badge bg-<%= s.isActive ? 'success' : 'secondary' %>"><%= s.isActive ? 'Đang phục vụ' : 'Tạm ngưng' %></span></td>
+              <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="/admin/service?edit=<%= s.id %>">Sửa</a>
+                <form class="d-inline" method="post" action="/admin/service/<%= s.id %>/toggle"><button class="btn btn-sm btn-outline-secondary" type="submit"><%= s.isActive ? 'Tạm ngưng' : 'Mở lại' %></button></form>
+                <form class="d-inline" method="post" action="/admin/service/<%= s.id %>/delete" data-confirm="Xóa dịch vụ này?"><button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button></form>
+              </td>
+            </tr>
+          <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../layout/page-end'); -%>

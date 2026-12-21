@@ -1,0 +1,39 @@
+<%
+  // Đội ngũ dự án: Anh Tuấn (Leader) và Claude (trợ lý AI) đảm nhận vai trò Intern, Dev, Tester
+  const _team = [
+    { name: 'Anh Tuấn', role: 'Leader', initials: 'AT', icon: null, photo: '/client/img/team-leader.jpg', link: '/team/anh-tuan', color: 'linear-gradient(135deg,#FEA116,#d9820b)', desc: 'Trưởng nhóm, quản lý dự án' },
+    { name: 'Claude', role: 'Intern', initials: null, icon: 'fa-robot', color: 'linear-gradient(135deg,#0F172B,#334155)', desc: 'Hỗ trợ tài liệu, dữ liệu mẫu' },
+    { name: 'Claude', role: 'Dev', initials: null, icon: 'fa-code', color: 'linear-gradient(135deg,#0F172B,#1e3a5f)', desc: 'Phát triển chức năng' },
+    { name: 'Claude', role: 'Tester', initials: null, icon: 'fa-vial', color: 'linear-gradient(135deg,#0F172B,#14532d)', desc: 'Kiểm thử, đảm bảo chất lượng' },
+  ];
+%>
+<div class="container-xxl py-5" style="margin-bottom: 200px">
+  <div class="container">
+    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+      <h6 class="section-title text-center text-primary text-uppercase">Đội ngũ của chúng tôi</h6>
+      <h1 class="mb-5">Khám phá <span class="text-primary text-uppercase">nhân viên</span></h1>
+    </div>
+    <div class="row g-4 justify-content-center m-grid-2">
+      <% _team.forEach(function (m, i) { %>
+      <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="<%= (0.1 + i * 0.1).toFixed(1) %>s">
+        <div class="rounded shadow overflow-hidden h-100 position-relative">
+          <div class="team-photo d-flex align-items-center justify-content-center" style="height:220px;background:<%= m.color %>">
+            <% if (m.photo) { %>
+              <img src="<%= m.photo %>" alt="<%= m.name %>" class="w-100 h-100" style="object-fit:cover;object-position:center 25%">
+            <% } else if (m.initials) { %>
+              <span class="text-white fw-bold" style="font-size:64px;font-family:Montserrat,sans-serif"><%= m.initials %></span>
+            <% } else { %>
+              <i class="fa <%= m.icon %> text-white" style="font-size:64px"></i>
+            <% } %>
+          </div>
+          <div class="text-center p-4">
+            <h5 class="fw-bold mb-0"><% if (m.link) { %><a href="<%= m.link %>" class="stretched-link text-reset"><%= m.name %></a><% } else { %><%= m.name %><% } %></h5>
+            <small class="text-primary fw-bold text-uppercase"><%= m.role %></small>
+            <p class="small text-muted mb-0 mt-2"><%= m.desc %></p><% if (m.link) { %><small class="text-primary">Xem giới thiệu</small><% } %>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+<%- include('../layout/header'); -%>
+<%
+  const _use = [
+    ['fa-key', 'Cửa và thẻ phòng', ['Đưa thẻ sát ổ khóa, đợi đèn xanh rồi vặn tay nắm.', 'Cắm thẻ vào khe cạnh cửa để bật điện trong phòng. Rút thẻ khi ra ngoài.', 'Gài chốt trong khi ngủ. Mất thẻ thì báo lễ tân để khóa thẻ cũ.']],
+    ['fa-snowflake', 'Điều hòa', ['Chọn chế độ COOL, để khoảng 24 đến 26 độ và đóng kín cửa sổ.', 'Không lên: kiểm tra thẻ đã cắm vào khe điện, sau đó kiểm tra pin điều khiển.']],
+    ['fa-tv', 'Tivi', ['Bật bằng nút nguồn trên điều khiển, đợi vài giây để tivi khởi động.', 'Không có hình: bấm nút nguồn hoặc SOURCE để chọn lại nguồn phát.']],
+    ['fa-wifi', 'WiFi', ['Lễ tân cung cấp tên mạng và mật khẩu khi bạn nhận phòng.', 'Mạng yếu: tắt rồi bật lại WiFi trên máy, hoặc thử ở gần cửa phòng.']],
+    ['fa-shower', 'Nước nóng', ['Gạt vòi sang bên có vạch đỏ, đợi khoảng một phút.', 'Luôn thử nước bằng tay trước, nhất là khi tắm cho trẻ nhỏ.']],
+    ['fa-lock', 'Két an toàn', ['Đặt mã của riêng bạn theo hướng dẫn dán trên két và thử mở lại trước khi cất đồ.', 'Quên mã: lễ tân sẽ mở giúp khi có bạn ở đó.']],
+  ];
+  const _cases = [
+    ['Đến sớm hơn giờ nhận phòng', 'Nhận phòng từ 14:00. Bạn có thể gửi hành lý ở lễ tân. Nếu phòng đã dọn xong, lễ tân có thể cho nhận sớm.'],
+    ['Đến nơi nhưng phòng chưa dọn xong', 'Phòng vừa có khách trả sẽ được dọn trước khi giao cho bạn. Hãy chờ ở sảnh, lễ tân sẽ báo ngay khi phòng sẵn sàng.'],
+    ['Đèn, điều hòa, tivi bị hỏng', 'Mở trang Báo sự cố, chọn phòng và loại sự cố. Bạn theo dõi được phản hồi của nhân viên ở cùng trang đó.'],
+    ['Mất điện cả phòng', 'Kiểm tra thẻ đã cắm đúng khe điện. Nếu vẫn không có điện, báo sự cố và chọn Khẩn cấp, đồng thời gọi lễ tân.'],
+    ['Rò nước, tắc bồn cầu', 'Khóa vòi nước nếu có thể, tránh xa ổ điện, gọi lễ tân rồi báo sự cố.'],
+    ['Quên thẻ trong phòng hoặc không mở được cửa', 'Đến lễ tân và xuất trình giấy tờ đã dùng khi nhận phòng để được mở cửa.'],
+    ['Phòng bên cạnh ồn', 'Báo sự cố mục Tiếng ồn hoặc gọi lễ tân. Nhân viên sẽ nhắc giúp, bạn không cần tự sang gặp.'],
+    ['Lỡ làm hỏng hoặc vỡ đồ', 'Đừng tự dọn mảnh vỡ. Báo lễ tân để được dọn an toàn và kiểm tra cùng bạn.'],
+    ['Muốn ở thêm hoặc trả phòng muộn', 'Báo lễ tân càng sớm càng tốt, vì phòng có thể đã có khách đặt cho ngày hôm sau.'],
+    ['Quên đồ sau khi trả phòng', 'Trong ngày trả phòng bạn vẫn gửi được ở trang Báo sự cố, mục Quên đồ. Sau ngày đó, hãy dùng trang Liên hệ.'],
+  ];
+%>
+<div class="container-xxl py-5" style="margin-bottom: 160px">
+  <div class="container" style="max-width: 1000px">
+    <h1 class="mb-2">Hướng dẫn <span class="text-primary">sử dụng phòng</span></h1>
+    <p class="text-muted mb-4">Nhận phòng từ 14:00, trả phòng trước 12:00. Lễ tân trực 24/7.</p>
+    <% if (activeStay) { %>
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2"><span>Đồ trong phòng có vấn đề?</span><a class="btn btn-primary ms-md-auto" href="/incidents"><i class="fa fa-tools me-2"></i>Báo sự cố</a></div>
+    <% } %>
+    <div class="row g-3 mb-5">
+      <% _use.forEach(function (u) { %>
+      <div class="col-md-6"><div class="border rounded p-3 h-100">
+        <h5><i class="fa <%= u[0] %> text-primary me-2" aria-hidden="true"></i><%= u[1] %></h5>
+        <ul class="mb-0 ps-3"><% u[2].forEach(function (x) { %><li class="mb-1"><%= x %></li><% }) %></ul>
+      </div></div>
+      <% }) %>
+    </div>
+
+    <h3 class="mb-3">Khi gặp tình huống</h3>
+    <div class="accordion mb-5" id="guide">
+      <% _cases.forEach(function (c, i) { %>
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="g<%= i %>"><button class="accordion-button <%= i ? 'collapsed' : '' %>" type="button" data-bs-toggle="collapse" data-bs-target="#gc<%= i %>" aria-expanded="<%= i ? 'false' : 'true' %>"><%= c[0] %></button></h2>
+        <div id="gc<%= i %>" class="accordion-collapse collapse <%= i ? '' : 'show' %>" data-bs-parent="#guide"><div class="accordion-body"><%= c[1] %></div></div>
+      </div>
+      <% }) %>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6"><div class="bg-light rounded p-3 h-100">
+        <h5>An toàn</h5>
+        <ul class="mb-0 ps-3"><li>Xem sơ đồ thoát hiểm dán sau cửa phòng ngay khi nhận phòng.</li><li>Có cháy: đi thang bộ, không dùng thang máy. Gọi 114.</li><li>Cấp cứu y tế: gọi 115, rồi báo lễ tân.</li><li>Không hút thuốc và không nấu ăn trong phòng.</li></ul>
+      </div></div>
+      <div class="col-md-6"><div class="bg-light rounded p-3 h-100">
+        <h5>Trước khi trả phòng</h5>
+        <ul class="mb-0 ps-3"><li>Kiểm tra két, ổ cắm, tủ quần áo và phòng tắm.</li><li>Tắt điều hòa, đèn, khóa vòi nước.</li><li>Trả thẻ phòng và thanh toán các dịch vụ đã dùng tại lễ tân.</li></ul>
+      </div></div>
+    </div>
+  </div>
+</div>
+<%- include('../layout/footer'); -%>

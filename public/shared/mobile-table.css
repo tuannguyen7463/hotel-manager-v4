@@ -1,0 +1,29 @@
+/* Bảng trên điện thoại: mỗi dòng hiện thành một thẻ (tên cột bên trái, giá trị bên phải).
+   mobile-table.js gắn class m-table và data-label; nếu JS lỗi, bảng vẫn cuộn ngang như cũ. */
+@media (max-width: 767.98px) {
+  .m-table, .m-table tbody { display: block; width: 100%; border: 0; }
+  .m-table thead { display: none; }
+  .m-table > tbody > tr:not(.collapse), .m-table > tbody > tr.collapse.show, .m-table > tbody > tr.collapsing {
+    display: block; background: #fff; border: 1px solid #e3e6ec; border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 43, .07); margin-bottom: 14px; overflow: hidden;
+  }
+  .m-table > tbody > tr > td {
+    display: block; position: relative; min-height: 42px; padding: 9px 14px 9px 42% !important;
+    text-align: right !important; border: 0; border-bottom: 1px solid #eef0f4; overflow-wrap: anywhere;
+  }
+  .m-table > tbody > tr > td:last-child { border-bottom: 0; }
+  .m-table > tbody > tr > td[data-label]::before {
+    content: attr(data-label); position: absolute; left: 14px; top: 9px; width: calc(42% - 22px);
+    text-align: left; font-size: .85rem; font-weight: 600; color: #6b7280; overflow-wrap: normal;
+  }
+  /* Ô thao tác, ô gộp cột: dùng hết chiều ngang */
+  .m-table > tbody > tr > td.m-full { padding: 12px 14px !important; text-align: left !important; }
+  .m-table > tbody > tr > td.m-full::before { display: none; }
+  .m-table > tbody > tr > td.m-empty { display: none; }
+  .m-table td.m-full .btn { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .m-table td.m-full .btn-group { gap: 8px; }
+  .m-table td.m-full .btn-group .btn { border-radius: 8px !important; }
+  .m-table td.m-full .btn { min-width: 46px; }
+  /* Khung bọc không cần viền và cuộn ngang nữa */
+  .table-responsive.m-table-wrap { overflow: visible; box-shadow: none !important; border: 0; background: transparent; }
+}

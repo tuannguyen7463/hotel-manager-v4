@@ -1,0 +1,7 @@
+/* Tết Nguyên Đán: đỏ son, vàng kim, hoa mai */
+:root { --ss-main: #c8121b; --ss-dark: #8a0a10; --ss-accent: #ffd34d; --ss-ink: #5c0509; --ss-nav: #ffd34d;
+  --ss-mark: url("/shared/season/tet-mark.svg");
+  --ss-garland: radial-gradient(circle at 50% 9px, #ff3b3b 0 4px, transparent 5px) 0 0 / 72px 14px repeat-x, radial-gradient(circle at 50% 9px, #ffd34d 0 4px, transparent 5px) 24px 0 / 72px 14px repeat-x, radial-gradient(circle at 50% 9px, #ff8fb1 0 4px, transparent 5px) 48px 0 / 72px 14px repeat-x;
+  --ss-footer: repeating-linear-gradient(90deg, #c8121b 0 18px, #ffd34d 18px 24px);
+  --ss-bg: #fff0d9; }
+.bg-light { background: rgba(255, 255, 255, .6) !important; }

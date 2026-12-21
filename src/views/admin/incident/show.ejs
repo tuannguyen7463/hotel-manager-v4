@@ -1,0 +1,65 @@
+<%- include('../layout/page-start', { pageTitle: 'Sự cố phòng' }); -%>
+<% const _badge = { NEW: 'warning text-dark', IN_PROGRESS: 'primary', RESOLVED: 'success', CANCELLED: 'secondary' };
+   const _tabs = [['OPEN', 'Cần xử lý'], ['NEW', 'Mới gửi'], ['IN_PROGRESS', 'Đang xử lý'], ['RESOLVED', 'Đã xong'], ['CANCELLED', 'Đã hủy'], ['ALL', 'Tất cả']]; %>
+<div class="card mt-3 staff-entry">
+  <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <span><i class="fas fa-headset me-1"></i>Ghi nhận sự cố hộ khách</span>
+    <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#staffIncident" aria-expanded="false" aria-controls="staffIncident"><i class="fas fa-plus me-1"></i>Nhập hộ khách</button>
+  </div>
+  <div class="collapse" id="staffIncident">
+    <div class="card-body">
+      <p class="small text-muted mb-3">Dùng khi khách gọi điện hoặc báo trực tiếp ở quầy. Chỉ chọn được khách đang lưu trú hôm nay. Sự cố được gắn vào tài khoản của khách nên khách cũng xem được phản hồi.</p>
+      <% if (!stayBookings.length) { %><div class="alert alert-light border mb-0">Hôm nay không có khách nào đang lưu trú.</div><% } else { %>
+      <form method="post" action="/admin/incident/create" class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="siBooking">Khách và phòng</label>
+          <select class="form-select" id="siBooking" name="bookingId" required><option value="">Chọn khách đang lưu trú</option>
+            <% stayBookings.forEach(function (b) { %><option value="<%= b.id %>"><%= (b.Room ? b.Room.name : (b.roomBookings[0] && b.roomBookings[0].room ? b.roomBookings[0].room.name : '')) %> · <%= b.guestName %><%= b.guestPhone ? ' · ' + b.guestPhone : '' %> · đơn #<%= b.id %></option><% }) %>
+          </select></div>
+        <div class="col-md-6"><label class="form-label" for="siCategory">Loại sự cố</label>
+          <select class="form-select" id="siCategory" name="category" required><option value="">Chọn loại sự cố</option>
+            <% categories.forEach(function (c) { %><option value="<%= c.key %>"><%= c.label %></option><% }) %>
+          </select></div>
+        <div class="col-12"><label class="form-label" for="siDesc">Mô tả</label><textarea class="form-control" id="siDesc" name="description" rows="2" minlength="5" maxlength="1000" required placeholder="Ví dụ: Khách gọi báo điều hòa không mát"></textarea></div>
+        <div class="col-md-6 d-flex align-items-center"><div class="form-check"><input class="form-check-input" type="checkbox" id="siUrgent" name="isUrgent" value="1"><label class="form-check-label" for="siUrgent">Khẩn cấp</label></div></div>
+        <div class="col-md-6 text-md-end"><button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>Ghi nhận sự cố</button></div>
+      </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+<div class="card mt-3 mb-4">
+  <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+    <% _tabs.forEach(function (t) { %><a class="btn btn-sm <%= filter === t[0] ? 'btn-dark' : 'btn-outline-dark' %>" href="/admin/incident?status=<%= t[0] %>"><%= t[1] %></a><% }) %>
+  </div>
+  <div class="card-body table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Phòng</th><th>Sự cố</th><th>Khách</th><th>Gửi lúc</th><th>Trạng thái</th><th>Xử lý</th></tr></thead>
+      <tbody>
+      <% if (!incidents.length) { %><tr><td colspan="6" class="text-center text-muted">Không có sự cố nào.</td></tr><% } %>
+      <% incidents.forEach(function (i) { %>
+        <tr>
+          <td class="text-nowrap"><strong><%= i.room.name %></strong><% if (i.room.status === 'MAINTENANCE') { %><div class="small text-danger">Đang bảo trì</div><% } %></td>
+          <td style="min-width:220px"><strong><%= categoryLabel(i.category) %></strong> <% if (i.isUrgent) { %><span class="badge bg-danger">Khẩn cấp</span><% } %><div style="white-space:pre-line;overflow-wrap:anywhere"><%= i.description %></div></td>
+          <td><%= i.booking.guestName %><div class="small"><%= i.booking.guestPhone %></div><% if (i.enteredBy) { %><div class="small text-muted"><i class="fas fa-headset me-1"></i>Nhập hộ: <%= i.enteredBy %></div><% } %><a class="small" href="/admin/booking/detail/<%= i.booking.id %>">Đơn #<%= i.booking.id %></a></td>
+          <td class="small text-nowrap"><%= new Date(i.createdAt).toLocaleString('vi-VN') %></td>
+          <td><span class="badge bg-<%= _badge[i.status] %>"><%= statusLabel[i.status] %></span></td>
+          <td style="min-width:250px">
+            <form method="post" action="/admin/incident/<%= i.id %>">
+              <input type="hidden" name="filter" value="<%= filter %>">
+              <input class="form-control form-control-sm mb-2" name="adminNote" maxlength="500" value="<%= i.adminNote || '' %>" placeholder="Phản hồi cho khách" aria-label="Phản hồi cho khách">
+              <div class="d-flex flex-wrap gap-2">
+                <% transitions[i.status].forEach(function (n) { %><button class="btn btn-sm <%= n === 'CANCELLED' ? 'btn-outline-danger' : 'btn-outline-primary' %>" name="status" value="<%= n %>"><%= i.status === 'RESOLVED' ? 'Mở lại' : n === 'IN_PROGRESS' ? 'Tiếp nhận' : n === 'RESOLVED' ? 'Đã xong' : 'Hủy' %></button><% }) %>
+                <button class="btn btn-sm btn-outline-secondary" name="status" value="<%= i.status %>">Lưu phản hồi</button>
+              </div>
+            </form>
+            <% if (['NEW', 'IN_PROGRESS'].includes(i.status) && i.room.status !== 'MAINTENANCE') { %>
+            <form class="mt-2" method="post" action="/admin/housekeeping/<%= i.room.id %>" data-confirm="Ngừng nhận đặt phòng này để sửa chữa?"><input type="hidden" name="action" value="MAINTENANCE"><input type="hidden" name="back" value="incident"><button class="btn btn-sm btn-outline-dark">Chuyển phòng sang bảo trì</button></form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../layout/page-end'); -%>

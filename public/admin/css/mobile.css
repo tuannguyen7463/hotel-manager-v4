@@ -1,0 +1,47 @@
+/* Giao diện điện thoại cho trang quản trị. Máy tính không bị ảnh hưởng. */
+/* Tiêu đề h5 và nút lọc trong đầu thẻ theo màu chữ của đầu thẻ */
+.card-header h5 { color: inherit; }
+.card-header .btn-dark { color: #0f172b; background: #fea116; border-color: #fea116; }
+
+@media (max-width: 991.98px) {
+  #sidebarToggle { width: 46px; height: 44px; margin-right: 6px !important; font-size: 1.15rem; }
+  .sb-sidenav .nav-link { min-height: 46px; }
+}
+
+@media (max-width: 767.98px) {
+  #layoutSidenav_content main { padding-bottom: 20px; }
+  main > .container-fluid.px-4 { padding-left: 14px !important; padding-right: 14px !important; }
+  input, select, textarea { font-size: 16px !important; }
+  .form-control, .form-select { min-height: 44px; }
+  .btn { min-height: 42px; }
+  .btn-sm { display: inline-flex; align-items: center; justify-content: center; }
+  .sb-topnav .brand { width: auto; } .sb-topnav .brand img { width: 40px; height: 40px; }
+  .sb-topnav .brand-name { font-size: 1.15rem; } .sb-topnav .brand small { display: none; }
+
+  /* Form dùng nửa màn hình trên máy tính -> hết chiều ngang */
+  main .row > .col-6.mx-auto { width: 100%; }
+  main .col-6.mx-auto img#imagePreview, main img { max-width: 100%; }
+  #imagePreview { object-fit: contain; margin-bottom: 1rem; }
+
+  /* Thống kê: 2 thẻ một hàng */
+  .m-grid-2 { --bs-gutter-x: .8rem; --bs-gutter-y: .8rem; }
+  .m-grid-2 > * { width: 50%; }
+  .m-grid-2 > :last-child:nth-child(odd) { width: 100%; }
+  .m-grid-2 .lx-stat { padding: 16px 14px; }
+  .m-grid-2 .lx-stat-icon { width: 36px; height: 36px; font-size: 1rem; border-radius: 10px; }
+  .m-grid-2 .lx-stat-value { font-size: 1.8rem; }
+  .m-grid-2 .lx-stat-label { font-size: .68rem; letter-spacing: .8px; }
+
+  /* Nút lọc trạng thái: một hàng vuốt ngang */
+  .btn-group.w-100.flex-wrap { flex-wrap: nowrap !important; overflow-x: auto; gap: 8px; scrollbar-width: none; }
+  .btn-group.w-100.flex-wrap::-webkit-scrollbar { display: none; }
+  .btn-group.w-100.flex-wrap > .btn { flex: 0 0 auto; white-space: nowrap; border-radius: 20px !important; margin: 0 !important; display: inline-flex; align-items: center; }
+
+  /* Hàng nút cuối trang chi tiết */
+  main .mt-4.d-flex.justify-content-between { flex-direction: column-reverse; gap: 10px; }
+  main .mt-4.d-flex.justify-content-between > div { display: flex; gap: 10px; }
+  main .mt-4.d-flex.justify-content-between > div > .btn { flex: 1 1 auto; margin: 0 !important; }
+
+  .modal-footer { justify-content: stretch; }
+  .modal-footer > *, .modal-footer form .btn { flex: 1 1 auto; width: 100%; }
+}

@@ -1,0 +1,41 @@
+<%- include('../layout/page-start', { pageTitle: 'Liên hệ của khách' }); -%>
+<div class="card mt-3 staff-entry">
+  <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <span><i class="fas fa-phone me-1"></i>Ghi nhận liên hệ, góp ý hộ khách</span>
+    <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#staffContact" aria-expanded="false" aria-controls="staffContact"><i class="fas fa-plus me-1"></i>Nhập hộ khách</button>
+  </div>
+  <div class="collapse" id="staffContact">
+    <div class="card-body">
+      <p class="small text-muted mb-3">Dùng khi khách gọi điện, nhắn tin hoặc đến quầy mà không tự gửi trên web. Cần ít nhất số điện thoại hoặc email để liên lạc lại.</p>
+      <form method="post" action="/admin/contact/create" class="row g-3">
+        <div class="col-md-4"><label class="form-label" for="scName">Họ tên khách</label><input class="form-control" id="scName" name="name" maxlength="100" required></div>
+        <div class="col-md-4"><label class="form-label" for="scPhone">Số điện thoại</label><input class="form-control" id="scPhone" name="phone" inputmode="tel" maxlength="20"></div>
+        <div class="col-md-4"><label class="form-label" for="scEmail">Email</label><input class="form-control" id="scEmail" name="email" type="email" maxlength="255"></div>
+        <div class="col-12"><label class="form-label" for="scSubject">Tiêu đề</label><input class="form-control" id="scSubject" name="subject" maxlength="150" required placeholder="Ví dụ: Hỏi giá thuê nhà nguyên căn dịp Tết"></div>
+        <div class="col-12"><label class="form-label" for="scMessage">Nội dung</label><textarea class="form-control" id="scMessage" name="message" rows="3" minlength="5" maxlength="3000" required></textarea></div>
+        <div class="col-12 text-md-end"><button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>Ghi nhận liên hệ</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="card mt-3">
+  <div class="card-header"><i class="fas fa-envelope me-1"></i><%= messages.length %> liên hệ · <%= messages.filter(function (m) { return !m.isRead; }).length %> chưa đọc</div>
+  <div class="card-body table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Thời gian</th><th>Người gửi</th><th>Tiêu đề / Nội dung</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+      <% if (messages.length === 0) { %><tr><td colspan="5" class="text-center text-muted">Chưa có liên hệ.</td></tr><% } %>
+      <% messages.forEach(function (m) { %>
+        <tr class="<%= m.isRead ? '' : 'table-warning' %>">
+          <td class="small text-nowrap"><%= m.createdAt.toLocaleString('vi-VN') %></td>
+          <td><%= m.name %><div class="small"><%= [m.email, m.phone].filter(Boolean).join(' · ') %></div><% if (m.enteredBy) { %><div class="small text-muted"><i class="fas fa-headset me-1"></i>Nhập hộ: <%= m.enteredBy %></div><% } %></td>
+          <td><strong><%= m.subject %></strong><div class="small" style="white-space:pre-line"><%= m.message %></div></td>
+          <td><span class="badge bg-<%= m.isRead ? 'secondary' : 'warning text-dark' %>"><%= m.isRead ? 'Đã đọc' : 'Mới' %></span></td>
+          <td><form method="post" action="/admin/contact/<%= m.id %>/toggle"><button class="btn btn-sm btn-outline-secondary" type="submit"><%= m.isRead ? 'Đánh dấu chưa đọc' : 'Đánh dấu đã đọc' %></button></form></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../layout/page-end'); -%>

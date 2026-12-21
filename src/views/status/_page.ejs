@@ -1,0 +1,35 @@
+<%# Trang lỗi dùng chung. Cần: code, title, text %>
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= code %> - <%= title %></title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+    <%- include('../partials/brand-head'); -%>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px; text-align: center; color: #fff; font-family: var(--br-font); background: linear-gradient(rgba(15, 23, 43, .82), rgba(15, 23, 43, .94)), url("/client/img/carousel-2.jpg") center / cover; }
+      main { max-width: 560px; }
+      img { width: 148px; height: 148px; }
+      h1 { margin: 18px 0 12px; font: 700 clamp(1.8rem, 6vw, 2.7rem)/1.25 var(--br-serif); text-wrap: balance; }
+      p { margin: 0 0 30px; line-height: 1.65; color: rgba(255, 255, 255, .82); }
+      .go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+      .go a { min-height: 50px; padding: 0 26px; display: inline-flex; align-items: center; border-radius: 12px; font-weight: 600; text-decoration: none; color: #fff; border: 1px solid rgba(255, 255, 255, .5); }
+      .go a:first-child { background: var(--br-gold); border-color: var(--br-gold); color: var(--br-navy); }
+      small { display: block; margin-top: 34px; color: rgba(255, 255, 255, .62); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/shared/brand/mark.svg" alt="Hotelier" />
+      <h1><%= title %></h1>
+      <p><%= text %></p>
+      <div class="go">
+        <a href="/">Về trang chủ</a>
+        <% if (typeof user !== 'undefined' && user && user.role && (user.role.name === 'ADMIN' || user.role.name === 'RECEPTIONIST')) { %><a href="/admin">Trang quản trị</a><% } else { %><a href="/contact">Liên hệ khách sạn</a><% } %>
+      </div>
+      <small>Mã lỗi <%= code %></small>
+    </main>
+  </body>
+</html>

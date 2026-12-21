@@ -1,0 +1,61 @@
+<%
+  const _p = (typeof currentPath !== 'undefined' && currentPath) ? currentPath : '';
+  const _isActive = (prefix, exact) => exact ? (_p === prefix || _p === prefix + '/') : _p.startsWith(prefix);
+  const _me = (typeof user !== 'undefined' && user) ? user : {};
+  const _meName = _me.fullName || _me.username || 'Admin';
+  const _meAvatar = _me.avatar ? '/images/avatar/' + _me.avatar : null;
+  const _role = (typeof viewerRole !== 'undefined' && viewerRole) ? viewerRole : 'ADMIN';
+  // staff: true = Lễ tân cũng thấy; còn lại chỉ Quản trị viên
+  const _allMenu = [
+    { href: '/admin',          label: 'Tổng quan',  icon: 'fa-gauge-high',      active: _isActive('/admin', true), staff: true },
+    { href: '/admin/user',     label: 'Người dùng', icon: 'fa-users',           active: _p.startsWith('/admin/user') || _p.startsWith('/admin/create-user') || _p.startsWith('/admin/view-user') },
+    { href: '/admin/room',     label: 'Phòng',      icon: 'fa-bed',             active: _p.startsWith('/admin/room') || _p.startsWith('/admin/create-room') || _p.startsWith('/admin/view-room') },
+    { href: '/admin/housekeeping', label: 'Dọn phòng & bảo trì', icon: 'fa-broom', active: _p.startsWith('/admin/housekeeping'), staff: true },
+    { href: '/admin/incident', label: 'Sự cố phòng', icon: 'fa-screwdriver-wrench', active: _p.startsWith('/admin/incident'), staff: true },
+    { href: '/admin/booking',  label: 'Đặt phòng',  icon: 'fa-calendar-check',  active: _p.startsWith('/admin/booking'), staff: true },
+    { href: '/admin/payment',  label: 'Thanh toán', icon: 'fa-credit-card',     active: _p.startsWith('/admin/payment') || _p.startsWith('/admin/view-payment'), staff: true },
+    { href: '/admin/coupon',   label: 'Mã giảm giá', icon: 'fa-ticket-alt',     active: _p.startsWith('/admin/coupon') },
+    { href: '/admin/review',   label: 'Đánh giá',   icon: 'fa-star',            active: _p.startsWith('/admin/review'), staff: true },
+    { href: '/admin/service',  label: 'Dịch vụ',    icon: 'fa-concierge-bell',  active: _p === '/admin/service' || _p.startsWith('/admin/service/') },
+    { href: '/admin/service-order', label: 'Yêu cầu dịch vụ', icon: 'fa-bell', active: _p.startsWith('/admin/service-order'), staff: true },
+    { href: '/admin/knowledge', label: 'Tri thức trợ lý', icon: 'fa-robot', active: _p.startsWith('/admin/knowledge') },
+    { href: '/admin/season', label: 'Giao diện theo mùa', icon: 'fa-snowflake', active: _p.startsWith('/admin/season') },
+    { href: '/admin/contact',  label: 'Liên hệ',    icon: 'fa-envelope',        active: _p.startsWith('/admin/contact'), staff: true }
+  ];
+  const _menu = _role === 'ADMIN' ? _allMenu : _allMenu.filter(function (m) { return m.staff; });
+%>
+<div id="layoutSidenav_nav">
+  <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+    <div class="sb-sidenav-menu">
+      <div class="nav">
+        <div class="sb-sidenav-menu-heading">Quản lý</div>
+        <% _menu.forEach(function (m) { %>
+        <a class="nav-link <%= m.active ? 'active' : '' %>" href="<%= m.href %>">
+          <div class="sb-nav-link-icon"><i class="fas <%= m.icon %>"></i></div>
+          <%= m.label %>
+        </a>
+        <% }) %>
+
+        <div class="sb-sidenav-menu-heading">Liên kết</div>
+        <a class="nav-link" href="/" target="_blank">
+          <div class="sb-nav-link-icon"><i class="fas fa-hotel"></i></div>
+          Trang khách sạn
+        </a>
+      </div>
+    </div>
+    <div class="sb-sidenav-footer">
+      <div class="small">Đăng nhập với tư cách</div>
+      <div class="lx-side-user">
+        <% if (_meAvatar) { %>
+        <img class="lx-avatar" src="<%= _meAvatar %>" alt="avatar" />
+        <% } else { %>
+        <span class="lx-avatar d-inline-flex align-items-center justify-content-center text-white"><i class="fas fa-user"></i></span>
+        <% } %>
+        <div>
+          <div class="lx-name"><%= _meName %></div>
+          <div class="lx-sub"><%= _role === 'RECEPTIONIST' ? 'Lễ tân' : 'Quản trị viên' %></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>

@@ -1,0 +1,7 @@
+/* Mùa hè: xanh biển, vàng nắng, cát */
+:root { --ss-main: #0b8fc2; --ss-dark: #075f86; --ss-accent: #ffd23f; --ss-ink: #073b52; --ss-nav: #7fe0ff;
+  --ss-mark: url("/shared/season/he-mark.svg");
+  --ss-garland: radial-gradient(ellipse 18px 7px at 50% 0, transparent 5px, #22c3ee 5.5px 7.5px, transparent 8px) 0 0 / 36px 14px repeat-x;
+  --ss-footer: repeating-linear-gradient(90deg, #0b8fc2 0 18px, #ffd23f 18px 30px, #f5d9a6 30px 36px);
+  --ss-bg: #e4f5fc; }
+.bg-light { background: rgba(255, 255, 255, .6) !important; }

@@ -1,0 +1,11 @@
+<%# Khung chat trợ lý đặt phòng: xử lý ở public/client/js/assistant.js %>
+<button type="button" class="as-open" id="asOpen" aria-expanded="false" aria-controls="asPanel"><i class="fa fa-comments" aria-hidden="true"></i><span>Tư vấn đặt phòng</span></button>
+<section class="as-panel" id="asPanel" role="dialog" aria-label="Trợ lý tư vấn đặt phòng" data-member="<%= (typeof user !== 'undefined' && user) ? '1' : '' %>" hidden>
+  <header><strong>Tư vấn đặt phòng</strong>
+    <button type="button" id="asReset">Làm mới</button>
+    <button type="button" id="asClose" aria-label="Đóng"><i class="fa fa-times" aria-hidden="true"></i></button>
+  </header>
+  <div class="as-log" id="asLog" aria-live="polite"></div>
+  <p class="as-note" id="asNote" hidden>AI Gemini của Google trả lời và có thể sai. Google có thể dùng nội dung chat để cải thiện dịch vụ, đừng gửi thông tin cá nhân.</p>
+  <form id="asForm"><input id="asInput" type="text" maxlength="500" autocomplete="off" placeholder="Ví dụ: 2 người, 25/12 đến 27/12" aria-label="Tin nhắn"><button type="submit" aria-label="Gửi"><i class="fa fa-paper-plane" aria-hidden="true"></i></button></form>
+</section>
